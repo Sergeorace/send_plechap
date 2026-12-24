@@ -1,0 +1,28 @@
+name: plechap
+description: Pléchap Flutter monorepo — applications et packages partagés.
+publish_to: none
+
+packages:
+  - apps/*
+  - packages/*
+
+command:
+  bootstrap:
+    usePubspecOverrides: true
+    runPubGetInParallel: true
+
+scripts:
+  analyze:
+    exec: dart analyze --fatal-infos
+    packageFilters:
+      dirExists: lib
+
+  format:
+    exec: dart format --set-exit-if-changed .
+    packageFilters:
+      dirExists: lib
+
+  test:
+    exec: flutter test
+    packageFilters:
+      dirExists: test
