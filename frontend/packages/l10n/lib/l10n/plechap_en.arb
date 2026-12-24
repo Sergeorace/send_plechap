@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "appTitle": "Pléchap",
+  "@appTitle": {
+    "description": "Application name"
+  }
+}

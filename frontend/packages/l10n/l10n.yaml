@@ -1,0 +1,4 @@
+arb-dir: lib/l10n
+template-arb-file: plechap_fr.arb
+output-localization-file: plechap_localizations.dart
+nullable-getter: false
