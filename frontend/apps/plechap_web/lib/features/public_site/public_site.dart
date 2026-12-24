@@ -7,10 +7,9 @@ import '../../app/demo_data.dart';
 /// Site vitrine public : en-tête, pied de page, toutes les pages publiques.
 
 class PublicHeader extends StatelessWidget {
-  const PublicHeader({super.key, required this.title, this.showNav = true});
+  const PublicHeader({super.key, required this.title});
 
   final String title;
-  final bool showNav;
 
   @override
   Widget build(BuildContext context) {
@@ -45,50 +44,19 @@ class PublicHeader extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          Flexible(
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (showNav) ...[
-                    for (final l in const [
-                      ('Boutiques', '/shops'),
-                      ('Catalogue', '/catalog'),
-                      ('Comment ça marche', '/how-it-works'),
-                      ('FAQ', '/faq'),
-                    ])
-                      Padding(
-                        padding: const EdgeInsets.only(right: 24),
-                        child: GestureDetector(
-                          onTap: () => context.go(l.$2),
-                          child: Text(
-                            l.$1,
-                            style: const TextStyle(
-                              color: AppColors.textOnDark,
-                              fontSize: 14,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                  PlechapButton(
-                    label: 'Se connecter',
-                    expand: false,
-                    height: 40,
-                    variant: PlechapButtonVariant.outline,
-                    onPressed: () => context.go('/login'),
-                  ),
-                  const SizedBox(width: 10),
-                  PlechapButton(
-                    label: 'Créer un compte',
-                    expand: false,
-                    height: 40,
-                    onPressed: () => context.go('/register'),
-                  ),
-                ],
-              ),
-            ),
+          PlechapButton(
+            label: 'Se connecter',
+            expand: false,
+            height: 40,
+            variant: PlechapButtonVariant.outline,
+            onPressed: () => context.go('/login'),
+          ),
+          const SizedBox(width: 10),
+          PlechapButton(
+            label: 'Créer un compte',
+            expand: false,
+            height: 40,
+            onPressed: () => context.go('/register'),
           ),
         ],
       ),
@@ -125,45 +93,45 @@ class PublicFooter extends StatelessWidget {
 
     return Container(
       color: AppColors.ink,
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 32),
-      child: Wrap(
-        spacing: 48,
-        runSpacing: 24,
-        crossAxisAlignment: WrapCrossAlignment.start,
-        children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 36),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1100),
+          child: Wrap(
+            spacing: 96,
+            runSpacing: 32,
+            crossAxisAlignment: WrapCrossAlignment.start,
             children: [
-              Text(
-                'Pléchap',
-                style: AppTypography.titleLarge(color: AppColors.white),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Pléchap',
+                    style: AppTypography.titleLarge(color: AppColors.white),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'Marketplace & livraison à Lomé',
+                    style: TextStyle(
+                      color: AppColors.textOnDarkMuted,
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 6),
-              const Text(
-                'Marketplace & livraison à Lomé',
-                style: TextStyle(
-                  color: AppColors.textOnDarkMuted,
-                  fontSize: 13,
-                ),
-              ),
+              col('Légal', const [
+                ('CGU', '/legal/cgu'),
+                ('Confidentialité', '/legal/privacy'),
+                ('Mentions légales', '/legal/legal'),
+              ]),
+              col('Aide', const [
+                ('FAQ', '/faq'),
+                ('Contact', '/contact'),
+                ('Télécharger', '/download'),
+              ]),
             ],
           ),
-          col('Plateforme', const [
-            ('Boutiques', '/shops'),
-            ('Catalogue', '/catalog'),
-            ('Livreurs', '/how-it-works'),
-          ]),
-          col('Légal', const [
-            ('CGU', '/legal/cgu'),
-            ('Confidentialité', '/legal/privacy'),
-            ('Mentions légales', '/legal/legal'),
-          ]),
-          col('Aide', const [
-            ('FAQ', '/faq'),
-            ('Contact', '/contact'),
-            ('Télécharger', '/download'),
-          ]),
-        ],
+        ),
       ),
     );
   }
@@ -307,6 +275,56 @@ class LandingPage extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 24),
+          const PlechapSectionHeader(title: 'Comment ça marche'),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < 3; i++) ...[
+                if (i > 0) const SizedBox(width: 14),
+                Expanded(child: _HowStep(i)),
+              ],
+            ],
+          ),
+          const SizedBox(height: 24),
+          const PlechapSectionHeader(title: 'Questions fréquentes'),
+          for (final f in const [
+            (
+              'Comment passer une commande ?',
+              'Parcourez le catalogue ou les boutiques, ajoutez au panier et confirmez. Paiement Mobile Money, carte ou à la livraison.',
+            ),
+            (
+              'Quels quartiers sont couverts ?',
+              'Toute la ville de Lomé : Tokoin, Bè, Adidogomé, Cacavéli, Grand Marché, Agoè et environs.',
+            ),
+            (
+              'Comment suivre ma livraison ?',
+              'Un code de suivi vous est communiqué à la commande. Suivez le colis en temps réel depuis l\'application ou le site.',
+            ),
+            (
+              'Que faire en cas de problème ?',
+              'Ouvrez une réclamation depuis votre espace ou contactez le support. Réponse sous 24 h.',
+            ),
+          ])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: PlechapCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(f.$1, style: AppTypography.titleLarge()),
+                    const SizedBox(height: 6),
+                    Text(
+                      f.$2,
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        height: 1.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          const SizedBox(height: 24),
           const PlechapSectionHeader(title: 'Devenir livreur'),
           PlechapCard(
             child: Row(
@@ -329,6 +347,57 @@ class LandingPage extends StatelessWidget {
                   onPressed: () => context.go('/register/courier'),
                 ),
               ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Étape « Comment ça marche » sur la page d'accueil.
+class _HowStep extends StatelessWidget {
+  const _HowStep(this.index);
+
+  final int index;
+
+  static const _data = [
+    ('1', 'Choisissez', 'Parcourez boutiques et catalogue de Lomé.'),
+    (
+      '2',
+      'Payez',
+      'Mobile Money, carte ou à la livraison. Argent séquestré jusqu\'à la remise.',
+    ),
+    ('3', 'Recevez', 'Un livreur vérifié livre votre colis le jour même.'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final s = _data[index];
+    return PlechapCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(
+            radius: 20,
+            backgroundColor: AppColors.primary,
+            child: Text(
+              s.$1,
+              style: const TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(s.$2, style: AppTypography.titleLarge()),
+          const SizedBox(height: 4),
+          Text(
+            s.$3,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              height: 1.4,
+              fontSize: 13,
             ),
           ),
         ],

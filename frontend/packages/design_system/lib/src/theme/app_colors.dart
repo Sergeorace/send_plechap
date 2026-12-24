@@ -2,15 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 /// Charte graphique officielle Pléchap.
 ///
-/// Orange #E8590C (principal) · Orange clair #FF8A3D (accents) ·
+/// Rouge #E63946 (principal) · Rouge clair #F87171 (accents) ·
 /// Noir #111111 (structure) · Blanc #FFFFFF (fonds) ·
-/// Vert #1E9E5A / Ambre #F5B700 / Rouge #D62839 (états uniquement).
+/// Vert #1E9E5A / Ambre #F5B700 / Rouge foncé #D62839 (états uniquement).
 abstract final class AppColors {
   // Marque
-  static const Color primary = Color(0xFFE8590C);
-  static const Color primaryLight = Color(0xFFFF8A3D);
-  static const Color primaryDark = Color(0xFFC2410C);
-  static const Color cream = Color(0xFFFFF4EC);
+  static const Color primary = Color(0xFFE63946);
+  static const Color primaryLight = Color(0xFFF87171);
+  static const Color primaryDark = Color(0xFFBE123C);
+  static const Color cream = Color(0xFFFFF1F2);
 
   // Structure
   static const Color ink = Color(0xFF111111);
