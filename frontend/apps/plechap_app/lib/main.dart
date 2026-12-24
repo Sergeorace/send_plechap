@@ -1,16 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:plechap_design_system/plechap_design_system.dart';
 
-void main() {
-  runApp(const ProviderScope(child: PlechapApp()));
-}
+import 'app/router.dart';
 
-final GoRouter _router = GoRouter(
-  initialLocation: '/',
-  routes: [GoRoute(path: '/', builder: (context, state) => const HomePage())],
-);
+void main() {
+  runApp(const PlechapApp());
+}
 
 class PlechapApp extends StatelessWidget {
   const PlechapApp({super.key});
@@ -19,20 +14,12 @@ class PlechapApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: 'Pléchap',
+      debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      routerConfig: _router,
-    );
-  }
-}
-
-class HomePage extends StatelessWidget {
-  const HomePage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Pléchap')),
-      body: const Center(child: Text('Application Pléchap — client')),
+      routerConfig: appRouter,
+      locale: const Locale('fr'),
+      supportedLocales: const [Locale('fr'), Locale('en')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
     );
   }
 }

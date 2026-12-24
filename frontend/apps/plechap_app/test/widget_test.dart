@@ -6,6 +6,6 @@ void main() {
     await tester.pumpWidget(const PlechapApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Pléchap'), findsWidgets);
+    expect(find.textContaining('Pléchap'), findsWidgets);
   });
 }
