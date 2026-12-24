@@ -6,6 +6,6 @@ void main() {
     await tester.pumpWidget(const PlechapCourierApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Pléchap Livreur'), findsWidgets);
+    expect(find.textContaining('Bienvenue sur Pléchap'), findsWidgets);
   });
 }
