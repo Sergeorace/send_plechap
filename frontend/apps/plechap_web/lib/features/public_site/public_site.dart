@@ -16,6 +16,82 @@ const List<(String, String)> publicNavLinks = [
   ('Télécharger', '/download'),
 ];
 
+/// Champ de recherche du site vitrine : articles et boutiques.
+class PublicSearchField extends StatefulWidget {
+  const PublicSearchField({super.key, this.initialQuery, this.onSubmitted});
+
+  final String? initialQuery;
+  final VoidCallback? onSubmitted;
+
+  @override
+  State<PublicSearchField> createState() => _PublicSearchFieldState();
+}
+
+class _PublicSearchFieldState extends State<PublicSearchField> {
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialQuery ?? '',
+  );
+
+  void _submit() {
+    final q = _controller.text.trim();
+    if (q.isEmpty) return;
+    context.go('/catalog?q=${Uri.encodeComponent(q)}');
+    widget.onSubmitted?.call();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: _controller,
+      onSubmitted: (_) => _submit(),
+      textInputAction: TextInputAction.search,
+      style: const TextStyle(fontSize: 14),
+      decoration: InputDecoration(
+        hintText: 'Rechercher un article ou une boutique…',
+        hintStyle: const TextStyle(
+          color: AppColors.textSecondary,
+          fontSize: 13,
+        ),
+        prefixIcon: const Icon(
+          Icons.search,
+          size: 20,
+          color: AppColors.textSecondary,
+        ),
+        suffixIcon: IconButton(
+          icon: const Icon(Icons.arrow_forward, size: 18),
+          color: AppColors.primary,
+          onPressed: _submit,
+        ),
+        filled: true,
+        fillColor: AppColors.white,
+        contentPadding: const EdgeInsets.symmetric(vertical: 12),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(12),
+          borderSide: BorderSide.none,
+        ),
+      ),
+    );
+  }
+}
+
+/// Normalise une chaîne pour la recherche (minuscules, sans accents).
+String _norm(String s) => s
+    .toLowerCase()
+    .replaceAll('é', 'e')
+    .replaceAll('è', 'e')
+    .replaceAll('ê', 'e')
+    .replaceAll('à', 'a')
+    .replaceAll('ù', 'u')
+    .replaceAll('ô', 'o')
+    .replaceAll('î', 'i')
+    .replaceAll('ç', 'c');
+
 class PublicHeader extends StatelessWidget {
   const PublicHeader({super.key, required this.title});
 
@@ -35,6 +111,8 @@ class PublicHeader extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              PublicSearchField(onSubmitted: () => Navigator.of(ctx).pop()),
+              const SizedBox(height: 8),
               for (final l in publicNavLinks)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -125,6 +203,12 @@ class PublicHeader extends StatelessWidget {
             ),
           ),
           const Spacer(),
+          if (!compact)
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 320),
+              child: const PublicSearchField(),
+            ),
+          if (compact) const SizedBox(width: 8),
           if (compact)
             IconButton(
               icon: const Icon(Icons.menu, color: AppColors.white, size: 28),
@@ -315,6 +399,11 @@ class LandingPage extends StatelessWidget {
                     fontSize: 15,
                     height: 1.5,
                   ),
+                ),
+                const SizedBox(height: 18),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 520),
+                  child: const PublicSearchField(),
                 ),
                 const SizedBox(height: 18),
                 Wrap(
@@ -587,52 +676,104 @@ class AboutPage extends StatelessWidget {
 
 /// Liste des boutiques.
 class ShopsListPage extends StatelessWidget {
-  const ShopsListPage({super.key});
+  const ShopsListPage({super.key, this.query});
+
+  final String? query;
 
   @override
   Widget build(BuildContext context) {
+    final q = _norm(query ?? '');
+    final list = q.isEmpty
+        ? shops
+        : shops
+              .where(
+                (s) =>
+                    _norm(s.name).contains(q) ||
+                    _norm(s.quarter).contains(q) ||
+                    _norm(s.category).contains(q),
+              )
+              .toList();
     return PublicPage(
       title: 'Boutiques',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Découvrir les boutiques',
+            query == null || query!.isEmpty
+                ? 'Découvrir les boutiques'
+                : 'Boutiques pour « ${query!} »',
             style: AppTypography.headlineMedium(),
           ),
           const SizedBox(height: 16),
-          for (final s in shops)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: PlechapShopCard(
-                name: s.name,
-                meta: '${s.quarter} · ${s.category} · Note ${s.rating}/5',
-                onTap: () => context.go('/shop/${s.id}'),
+          if (list.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Text(
+                'Aucune boutique ne correspond à cette recherche.',
+                style: TextStyle(color: AppColors.textSecondary),
               ),
-            ),
+            )
+          else
+            for (final s in list)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: PlechapShopCard(
+                  name: s.name,
+                  meta: '${s.quarter} · ${s.category} · Note ${s.rating}/5',
+                  onTap: () => context.go('/shop/${s.id}'),
+                ),
+              ),
         ],
       ),
     );
   }
 }
 
-/// Catalogue public avec filtre catégorie.
+/// Catalogue public avec filtre catégorie et recherche.
 class CatalogPage extends StatelessWidget {
-  const CatalogPage({super.key, this.category});
+  const CatalogPage({super.key, this.category, this.query});
 
   final String? category;
+  final String? query;
 
   @override
   Widget build(BuildContext context) {
-    final list = category == null
+    final q = _norm(query ?? '');
+    final searching = q.isNotEmpty;
+    var list = category == null
         ? products
         : products.where((p) => p.category == category).toList();
+    if (searching) {
+      list = list.where((p) {
+        final shop = shopById(p.shopId);
+        return _norm(p.name).contains(q) ||
+            _norm(p.category).contains(q) ||
+            (shop != null &&
+                (_norm(shop.name).contains(q) ||
+                    _norm(shop.quarter).contains(q)));
+      }).toList();
+    }
+    final shopResults = searching
+        ? shops
+              .where(
+                (s) =>
+                    _norm(s.name).contains(q) ||
+                    _norm(s.quarter).contains(q) ||
+                    _norm(s.category).contains(q),
+              )
+              .toList()
+        : const <Shop>[];
     return PublicPage(
       title: 'Catalogue',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(category ?? 'Catalogue', style: AppTypography.headlineMedium()),
+          Text(
+            searching
+                ? 'Résultats pour « ${query!} »'
+                : (category ?? 'Catalogue'),
+            style: AppTypography.headlineMedium(),
+          ),
           const SizedBox(height: 14),
           Wrap(
             spacing: 8,
@@ -641,29 +782,53 @@ class CatalogPage extends StatelessWidget {
                 PlechapChip(
                   label: c,
                   selected: category == c,
-                  onTap: () =>
-                      context.go('/catalog?cat=${Uri.encodeComponent(c)}'),
+                  onTap: () => context.go(
+                    '/catalog?cat=${Uri.encodeComponent(c)}'
+                    '${searching ? '&q=${Uri.encodeComponent(query!)}' : ''}',
+                  ),
                 ),
             ],
           ),
+          if (shopResults.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            const PlechapSectionHeader(title: 'Boutiques'),
+            for (final s in shopResults)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: PlechapShopCard(
+                  name: s.name,
+                  meta: '${s.quarter} · ${s.category} · Note ${s.rating}/5',
+                  onTap: () => context.go('/shop/${s.id}'),
+                ),
+              ),
+          ],
           const SizedBox(height: 16),
-          GridView.count(
-            crossAxisCount: gridColumns(context, desktop: 4, mobile: 2),
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            mainAxisSpacing: 14,
-            crossAxisSpacing: 14,
-            childAspectRatio: 0.75,
-            children: [
-              for (final p in list)
-                PlechapProductCard(
-                  name: p.name,
-                  shopName: shopById(p.shopId)?.name ?? '',
-                  price: p.priceLabel,
-                  onTap: () => context.go('/product/${p.id}'),
-                ),
-            ],
-          ),
+          if (list.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 24),
+              child: Text(
+                'Aucun produit ne correspond à cette recherche.',
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
+            )
+          else
+            GridView.count(
+              crossAxisCount: gridColumns(context, desktop: 4, mobile: 2),
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              mainAxisSpacing: 14,
+              crossAxisSpacing: 14,
+              childAspectRatio: 0.75,
+              children: [
+                for (final p in list)
+                  PlechapProductCard(
+                    name: p.name,
+                    shopName: shopById(p.shopId)?.name ?? '',
+                    price: p.priceLabel,
+                    onTap: () => context.go('/product/${p.id}'),
+                  ),
+              ],
+            ),
         ],
       ),
     );

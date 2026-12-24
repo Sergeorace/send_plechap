@@ -16,10 +16,16 @@ final GoRouter webRouter = GoRouter(
     // --- Site vitrine public ---
     GoRoute(path: '/', builder: (_, _) => const LandingPage()),
     GoRoute(path: '/about', builder: (_, _) => const AboutPage()),
-    GoRoute(path: '/shops', builder: (_, _) => const ShopsListPage()),
+    GoRoute(
+      path: '/shops',
+      builder: (_, s) => ShopsListPage(query: s.uri.queryParameters['q']),
+    ),
     GoRoute(
       path: '/catalog',
-      builder: (_, s) => CatalogPage(category: s.uri.queryParameters['cat']),
+      builder: (_, s) => CatalogPage(
+        category: s.uri.queryParameters['cat'],
+        query: s.uri.queryParameters['q'],
+      ),
     ),
     GoRoute(
       path: '/product/:id',
