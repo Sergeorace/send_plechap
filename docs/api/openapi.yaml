@@ -1,0 +1,60 @@
+openapi: 3.1.0
+info:
+  title: Pléchap API
+  description: API REST de la plateforme Pléchap — versionnée sous /api/v1.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Développement local
+tags:
+  - name: health
+paths:
+  /health:
+    get:
+      tags: [health]
+      summary: Healthcheck de l'API
+      responses:
+        '200':
+          description: API opérationnelle
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+                        example: ok
+components:
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            details:
+              type: object
+              additionalProperties: true
+    SuccessEnvelope:
+      type: object
+      properties:
+        data:
+          description: Payload de la réponse
+        meta:
+          type: object
+          additionalProperties: true
+          description: Métadonnées optionnelles (pagination, etc.)
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Token
+security:
+  - bearerAuth: []
