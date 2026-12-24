@@ -1,0 +1,77 @@
+# Dependencies
+**/node_modules/
+**/vendor/
+
+# Build outputs
+**/build/
+**/dist/
+**/.dart_tool/
+**/.flutter-plugins
+**/.flutter-plugins-dependencies
+**/coverage/
+
+# Laravel
+backend/vendor/
+backend/node_modules/
+backend/public/hot
+backend/storage/*.key
+backend/storage/app/private/
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/testing/*
+backend/storage/framework/views/*
+backend/storage/logs/*.log
+backend/bootstrap/cache/*.php
+backend/.env
+backend/.env.*
+!backend/.env.example
+backend/.phpunit.result.cache
+backend/Homestead.json
+backend/Homestead.yaml
+backend/auth.json
+backend/npm-debug.log
+backend/yarn-error.log
+
+# Flutter / Dart
+**/.packages
+**/.pub-cache/
+**/pubspec.lock
+**/.fvm/
+**/ios/Pods/
+**/ios/.symlinks/
+**/ios/Flutter/Flutter.framework
+**/ios/Flutter/Flutter.podspec
+**/android/.gradle/
+**/android/local.properties
+**/android/key.properties
+**/android/app/debug
+**/android/app/profile
+**/android/app/release
+**/web/flutter_service_worker.js
+**/web/flutter_service_worker.js.map
+**/web/flutter_bootstrap.js
+**/windows/flutter/ephemeral/
+**/macos/Pods/
+**/macos/Flutter/ephemeral/
+**/linux/flutter/ephemeral/
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Docker / local env
+.env
+.env.*
+!.env.example
+!.env.*.example
+infrastructure/.env
+infrastructure/.env.*
+
+# Logs & temp
+*.log
+*.tmp
