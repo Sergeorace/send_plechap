@@ -6,25 +6,104 @@ import '../../app/demo_data.dart';
 
 /// Site vitrine public : en-tête, pied de page, toutes les pages publiques.
 
+/// Liens de navigation du site vitrine (menu hamburger sur petit écran).
+const List<(String, String)> publicNavLinks = [
+  ('Boutiques', '/shops'),
+  ('Catalogue', '/catalog'),
+  ('Comment ça marche', '/how-it-works'),
+  ('Livraison', '/delivery'),
+  ('FAQ', '/faq'),
+  ('Télécharger', '/download'),
+];
+
 class PublicHeader extends StatelessWidget {
   const PublicHeader({super.key, required this.title});
 
   final String title;
 
+  void _openMenu(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.ink,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final l in publicNavLinks)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    l.$1,
+                    style: const TextStyle(
+                      color: AppColors.textOnDark,
+                      fontSize: 16,
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    context.go(l.$2);
+                  },
+                ),
+              const Divider(color: Colors.white24),
+              Row(
+                children: [
+                  Expanded(
+                    child: PlechapButton(
+                      label: 'Se connecter',
+                      height: 44,
+                      variant: PlechapButtonVariant.outline,
+                      onPressed: () {
+                        Navigator.of(ctx).pop();
+                        context.go('/login');
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: PlechapButton(
+                      label: 'Créer un compte',
+                      height: 44,
+                      onPressed: () {
+                        Navigator.of(ctx).pop();
+                        context.go('/register');
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final compact = MediaQuery.sizeOf(context).width < 720;
     return Container(
       color: AppColors.ink,
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 16 : 32,
+        vertical: 14,
+      ),
       child: Row(
         children: [
           GestureDetector(
             onTap: () => context.go('/'),
             child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: 36,
-                  height: 36,
+                  width: 34,
+                  height: 34,
                   decoration: BoxDecoration(
                     color: AppColors.white,
                     borderRadius: BorderRadius.circular(9),
@@ -35,33 +114,55 @@ class PublicHeader extends StatelessWidget {
                     fit: BoxFit.contain,
                   ),
                 ),
-                const SizedBox(width: 10),
-                Text(
-                  'Pléchap',
-                  style: AppTypography.titleLarge(color: AppColors.white),
-                ),
+                if (!compact) ...[
+                  const SizedBox(width: 10),
+                  Text(
+                    'Pléchap',
+                    style: AppTypography.titleLarge(color: AppColors.white),
+                  ),
+                ],
               ],
             ),
           ),
           const Spacer(),
-          PlechapButton(
-            label: 'Se connecter',
-            expand: false,
-            height: 40,
-            variant: PlechapButtonVariant.outline,
-            onPressed: () => context.go('/login'),
-          ),
-          const SizedBox(width: 10),
-          PlechapButton(
-            label: 'Créer un compte',
-            expand: false,
-            height: 40,
-            onPressed: () => context.go('/register'),
-          ),
+          if (compact)
+            IconButton(
+              icon: const Icon(Icons.menu, color: AppColors.white, size: 28),
+              onPressed: () => _openMenu(context),
+            )
+          else ...[
+            PlechapButton(
+              label: 'Se connecter',
+              expand: false,
+              height: 40,
+              variant: PlechapButtonVariant.outline,
+              onPressed: () => context.go('/login'),
+            ),
+            const SizedBox(width: 10),
+            PlechapButton(
+              label: 'Créer un compte',
+              expand: false,
+              height: 40,
+              onPressed: () => context.go('/register'),
+            ),
+          ],
         ],
       ),
     );
   }
+}
+
+/// Nombre de colonnes de grille adapté à la largeur d'écran.
+int gridColumns(
+  BuildContext context, {
+  required int desktop,
+  int tablet = 2,
+  int mobile = 1,
+}) {
+  final w = MediaQuery.sizeOf(context).width;
+  if (w >= 1000) return desktop;
+  if (w >= 640) return tablet;
+  return mobile;
 }
 
 class PublicFooter extends StatelessWidget {
@@ -167,7 +268,10 @@ class PublicPage extends StatelessWidget {
           PublicHeader(title: title),
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 28),
+              padding: EdgeInsets.symmetric(
+                horizontal: MediaQuery.sizeOf(context).width < 720 ? 16 : 32,
+                vertical: 24,
+              ),
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 1100),
@@ -213,14 +317,15 @@ class LandingPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 18),
-                Row(
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 10,
                   children: [
                     PlechapButton(
                       label: 'Explorer les boutiques',
                       expand: false,
                       onPressed: () => context.go('/shops'),
                     ),
-                    const SizedBox(width: 12),
                     PlechapButton(
                       label: 'Comment ça marche',
                       expand: false,
@@ -254,7 +359,7 @@ class LandingPage extends StatelessWidget {
             onAction: () => context.go('/shops'),
           ),
           GridView.count(
-            crossAxisCount: 3,
+            crossAxisCount: gridColumns(context, desktop: 3),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 14,
@@ -272,7 +377,7 @@ class LandingPage extends StatelessWidget {
           const SizedBox(height: 24),
           const PlechapSectionHeader(title: 'Produits à la une'),
           GridView.count(
-            crossAxisCount: 4,
+            crossAxisCount: gridColumns(context, desktop: 4, mobile: 2),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 14,
@@ -290,15 +395,25 @@ class LandingPage extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           const PlechapSectionHeader(title: 'Comment ça marche'),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var i = 0; i < 3; i++) ...[
-                if (i > 0) const SizedBox(width: 14),
-                Expanded(child: _HowStep(i)),
+          if (MediaQuery.sizeOf(context).width < 720)
+            Column(
+              children: [
+                for (var i = 0; i < 3; i++) ...[
+                  if (i > 0) const SizedBox(height: 12),
+                  _HowStep(i),
+                ],
               ],
-            ],
-          ),
+            )
+          else
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < 3; i++) ...[
+                  if (i > 0) const SizedBox(width: 14),
+                  Expanded(child: _HowStep(i)),
+                ],
+              ],
+            ),
           const SizedBox(height: 24),
           const PlechapSectionHeader(title: 'Questions fréquentes'),
           for (final f in const [
@@ -533,7 +648,7 @@ class CatalogPage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           GridView.count(
-            crossAxisCount: 4,
+            crossAxisCount: gridColumns(context, desktop: 4, mobile: 2),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 14,
@@ -580,72 +695,37 @@ class ProductPage extends StatelessWidget {
     final shop = shopById(p.shopId);
     return PublicPage(
       title: p.name,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(
-            flex: 3,
-            child: const PlechapImagePlaceholder(
-              height: 380,
-              width: double.infinity,
-              icon: Icons.image_outlined,
-            ),
-          ),
-          const SizedBox(width: 28),
-          Expanded(
-            flex: 2,
-            child: Column(
+      child: MediaQuery.sizeOf(context).width < 720
+          ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(p.name, style: AppTypography.headlineMedium()),
-                const SizedBox(height: 6),
-                GestureDetector(
-                  onTap: () => context.go('/shop/${p.shopId}'),
-                  child: Text(
-                    shop?.name ?? '',
-                    style: AppTypography.bodyLarge(color: AppColors.primary),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  p.priceLabel,
-                  style: AppTypography.displaySmall().copyWith(
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                const PlechapBadge(
-                  'Disponible · Livraison le jour même',
-                  variant: PlechapBadgeVariant.ok,
+                const PlechapImagePlaceholder(
+                  height: 280,
+                  width: double.infinity,
+                  icon: Icons.image_outlined,
                 ),
                 const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Expanded(
-                      child: PlechapTextField(
-                        hint: 'Quantité',
-                        keyboardType: TextInputType.number,
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    PlechapButton(
-                      label: 'Ajouter au panier',
-                      expand: false,
-                      onPressed: () => context.go('/cart'),
-                    ),
-                  ],
+                _ProductInfo(p: p, shop: shop),
+              ],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: const PlechapImagePlaceholder(
+                    height: 380,
+                    width: double.infinity,
+                    icon: Icons.image_outlined,
+                  ),
                 ),
-                const SizedBox(height: 12),
-                PlechapButton(
-                  label: 'Acheter maintenant',
-                  variant: PlechapButtonVariant.dark,
-                  onPressed: () => context.go('/cart'),
+                const SizedBox(width: 28),
+                Expanded(
+                  flex: 2,
+                  child: _ProductInfo(p: p, shop: shop),
                 ),
               ],
             ),
-          ),
-        ],
-      ),
     );
   }
 }
@@ -709,7 +789,7 @@ class ShopPage extends StatelessWidget {
           Text('Produits (${items.length})', style: AppTypography.titleLarge()),
           const SizedBox(height: 12),
           GridView.count(
-            crossAxisCount: 4,
+            crossAxisCount: gridColumns(context, desktop: 4, mobile: 2),
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             mainAxisSpacing: 14,
@@ -727,6 +807,69 @@ class ShopPage extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ProductInfo extends StatelessWidget {
+  const _ProductInfo({required this.p, required this.shop});
+
+  final Product p;
+  final Shop? shop;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(p.name, style: AppTypography.headlineMedium()),
+        const SizedBox(height: 6),
+        GestureDetector(
+          onTap: () => context.go('/shop/${p.shopId}'),
+          child: Text(
+            shop?.name ?? '',
+            style: AppTypography.bodyLarge(color: AppColors.primary),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          p.priceLabel,
+          style: AppTypography.displaySmall().copyWith(
+            color: AppColors.primary,
+          ),
+        ),
+        const SizedBox(height: 8),
+        const PlechapBadge(
+          'Disponible · Livraison le jour même',
+          variant: PlechapBadgeVariant.ok,
+        ),
+        const SizedBox(height: 20),
+        Wrap(
+          spacing: 12,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            SizedBox(
+              width: 110,
+              child: PlechapTextField(
+                hint: 'Quantité',
+                keyboardType: TextInputType.number,
+              ),
+            ),
+            PlechapButton(
+              label: 'Ajouter au panier',
+              expand: false,
+              onPressed: () => context.go('/cart'),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        PlechapButton(
+          label: 'Acheter maintenant',
+          variant: PlechapButtonVariant.dark,
+          onPressed: () => context.go('/cart'),
+        ),
+      ],
     );
   }
 }
@@ -1026,24 +1169,39 @@ class DownloadPage extends StatelessWidget {
             style: TextStyle(color: AppColors.textSecondary),
           ),
           const SizedBox(height: 20),
-          Row(
+          Wrap(
+            spacing: 16,
+            runSpacing: 12,
             children: [
-              _StoreCard(
-                title: 'Google Play',
-                subtitle: 'Application client',
-                icon: Icons.shop,
+              SizedBox(
+                width: MediaQuery.sizeOf(context).width < 720
+                    ? double.infinity
+                    : 220,
+                child: _StoreCard(
+                  title: 'Google Play',
+                  subtitle: 'Application client',
+                  icon: Icons.shop,
+                ),
               ),
-              const SizedBox(width: 16),
-              _StoreCard(
-                title: 'App Store',
-                subtitle: 'Application client',
-                icon: Icons.apple,
+              SizedBox(
+                width: MediaQuery.sizeOf(context).width < 720
+                    ? double.infinity
+                    : 220,
+                child: _StoreCard(
+                  title: 'App Store',
+                  subtitle: 'Application client',
+                  icon: Icons.apple,
+                ),
               ),
-              const SizedBox(width: 16),
-              _StoreCard(
-                title: 'Web',
-                subtitle: 'Espace client, commerçant, admin',
-                icon: Icons.language,
+              SizedBox(
+                width: MediaQuery.sizeOf(context).width < 720
+                    ? double.infinity
+                    : 220,
+                child: _StoreCard(
+                  title: 'Web',
+                  subtitle: 'Espace client, commerçant, admin',
+                  icon: Icons.language,
+                ),
               ),
             ],
           ),
@@ -1066,19 +1224,17 @@ class _StoreCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: PlechapCard(
-        child: Column(
-          children: [
-            Icon(icon, size: 40, color: AppColors.primary),
-            const SizedBox(height: 10),
-            Text(title, style: AppTypography.titleLarge()),
-            Text(
-              subtitle,
-              style: AppTypography.labelSmall(color: AppColors.textSecondary),
-            ),
-          ],
-        ),
+    return PlechapCard(
+      child: Column(
+        children: [
+          Icon(icon, size: 40, color: AppColors.primary),
+          const SizedBox(height: 10),
+          Text(title, style: AppTypography.titleLarge()),
+          Text(
+            subtitle,
+            style: AppTypography.labelSmall(color: AppColors.textSecondary),
+          ),
+        ],
       ),
     );
   }
