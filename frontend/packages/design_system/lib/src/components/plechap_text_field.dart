@@ -69,7 +69,9 @@ class PlechapTextField extends StatelessWidget {
               style: AppTypography.bodyMedium(color: AppColors.ink),
               decoration: InputDecoration(
                 hintText: hint,
-                hintStyle: AppTypography.bodyMedium(color: AppColors.textSecondary),
+                hintStyle: AppTypography.bodyMedium(
+                  color: AppColors.textSecondary,
+                ),
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: EdgeInsets.zero,

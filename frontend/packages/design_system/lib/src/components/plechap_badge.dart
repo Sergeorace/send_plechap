@@ -9,7 +9,11 @@ import '../theme/app_typography.dart';
 enum PlechapBadgeVariant { ok, warning, error, info, neutral }
 
 class PlechapBadge extends StatelessWidget {
-  const PlechapBadge(this.label, {super.key, this.variant = PlechapBadgeVariant.neutral});
+  const PlechapBadge(
+    this.label, {
+    super.key,
+    this.variant = PlechapBadgeVariant.neutral,
+  });
 
   final String label;
   final PlechapBadgeVariant variant;
@@ -17,11 +21,31 @@ class PlechapBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg, border) = switch (variant) {
-      PlechapBadgeVariant.ok => (AppColors.ink, AppColors.white, Colors.transparent),
-      PlechapBadgeVariant.info => (AppColors.primary, AppColors.ink, Colors.transparent),
-      PlechapBadgeVariant.warning => (AppColors.white, AppColors.ink, AppColors.primary),
-      PlechapBadgeVariant.error => (AppColors.white, AppColors.ink, AppColors.ink),
-      PlechapBadgeVariant.neutral => (AppColors.white, AppColors.ink, AppColors.borderStrong),
+      PlechapBadgeVariant.ok => (
+        AppColors.ink,
+        AppColors.white,
+        Colors.transparent,
+      ),
+      PlechapBadgeVariant.info => (
+        AppColors.primary,
+        AppColors.ink,
+        Colors.transparent,
+      ),
+      PlechapBadgeVariant.warning => (
+        AppColors.white,
+        AppColors.ink,
+        AppColors.primary,
+      ),
+      PlechapBadgeVariant.error => (
+        AppColors.white,
+        AppColors.ink,
+        AppColors.ink,
+      ),
+      PlechapBadgeVariant.neutral => (
+        AppColors.white,
+        AppColors.ink,
+        AppColors.borderStrong,
+      ),
     };
 
     return Container(
@@ -29,7 +53,9 @@ class PlechapBadge extends StatelessWidget {
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: border == Colors.transparent ? null : Border.all(color: border, width: 1.5),
+        border: border == Colors.transparent
+            ? null
+            : Border.all(color: border, width: 1.5),
       ),
       child: Text(label, style: AppTypography.labelSmall(color: fg)),
     );

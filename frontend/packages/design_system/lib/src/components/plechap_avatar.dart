@@ -91,8 +91,9 @@ class PlechapInitialBadge extends StatelessWidget {
       alignment: Alignment.center,
       child: Text(
         initial,
-        style: AppTypography.screenTitle(color: AppColors.white)
-            .copyWith(fontSize: size * 0.38),
+        style: AppTypography.screenTitle(
+          color: AppColors.white,
+        ).copyWith(fontSize: size * 0.38),
       ),
     );
   }

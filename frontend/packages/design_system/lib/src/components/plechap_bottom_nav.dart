@@ -5,7 +5,11 @@ import '../theme/app_typography.dart';
 
 /// Barre de navigation inférieure mobile : 5 onglets max, actif en orange.
 class PlechapNavItem {
-  const PlechapNavItem({required this.icon, required this.label, required this.route});
+  const PlechapNavItem({
+    required this.icon,
+    required this.label,
+    required this.route,
+  });
 
   final IconData icon;
   final String label;
@@ -48,7 +52,11 @@ class PlechapBottomNav extends StatelessWidget {
 }
 
 class _NavEntry extends StatelessWidget {
-  const _NavEntry({required this.item, required this.selected, required this.onTap});
+  const _NavEntry({
+    required this.item,
+    required this.selected,
+    required this.onTap,
+  });
 
   final PlechapNavItem item;
   final bool selected;

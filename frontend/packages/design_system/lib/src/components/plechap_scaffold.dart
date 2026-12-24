@@ -30,7 +30,10 @@ class PlechapScreen extends StatelessWidget {
             ?header,
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 12,
+                ),
                 child: child,
               ),
             ),
@@ -101,8 +104,9 @@ class PlechapKeyValueRow extends StatelessWidget {
           Text(
             label,
             style: emphasize
-                ? AppTypography.bodyMedium(color: AppColors.ink)
-                    .copyWith(fontWeight: FontWeight.w600)
+                ? AppTypography.bodyMedium(
+                    color: AppColors.ink,
+                  ).copyWith(fontWeight: FontWeight.w600)
                 : AppTypography.labelSmall(color: AppColors.textSecondary),
           ),
           Text(
@@ -163,10 +167,7 @@ class PlechapEmptyState extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
             ],
-            if (action != null) ...[
-              const SizedBox(height: 20),
-              action!,
-            ],
+            if (action != null) ...[const SizedBox(height: 20), action!],
           ],
         ),
       ),
@@ -186,7 +187,10 @@ class PlechapLoading extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const CircularProgressIndicator(color: AppColors.primary, strokeWidth: 3),
+          const CircularProgressIndicator(
+            color: AppColors.primary,
+            strokeWidth: 3,
+          ),
           if (label != null) ...[
             const SizedBox(height: 12),
             Text(

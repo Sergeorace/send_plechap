@@ -91,7 +91,9 @@ class PlechapStatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final valueColor = dark ? AppColors.white : AppColors.ink;
-    final labelColor = dark ? AppColors.textOnDarkMuted : AppColors.textSecondary;
+    final labelColor = dark
+        ? AppColors.textOnDarkMuted
+        : AppColors.textSecondary;
     return PlechapCard(
       padding: const EdgeInsets.all(14),
       child: Column(

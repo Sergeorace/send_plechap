@@ -33,13 +33,23 @@ class PlechapProductCard extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: imageUrl != null
-                ? Image.network(imageUrl!, height: 110, width: double.infinity, fit: BoxFit.cover)
-                : const PlechapImagePlaceholder(height: 110, width: double.infinity),
+                ? Image.network(
+                    imageUrl!,
+                    height: 110,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  )
+                : const PlechapImagePlaceholder(
+                    height: 110,
+                    width: double.infinity,
+                  ),
           ),
           const SizedBox(height: 6),
           Text(
             name,
-            style: AppTypography.bodyMedium().copyWith(fontWeight: FontWeight.w600),
+            style: AppTypography.bodyMedium().copyWith(
+              fontWeight: FontWeight.w600,
+            ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -52,8 +62,9 @@ class PlechapProductCard extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             price,
-            style: AppTypography.bodyMedium(color: AppColors.primaryDark)
-                .copyWith(fontWeight: FontWeight.w600),
+            style: AppTypography.bodyMedium(
+              color: AppColors.primaryDark,
+            ).copyWith(fontWeight: FontWeight.w600),
           ),
         ],
       ),
@@ -89,16 +100,29 @@ class PlechapShopCard extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: imageUrl != null
-                ? Image.network(imageUrl!, height: 80, width: double.infinity, fit: BoxFit.cover)
-                : const PlechapImagePlaceholder(height: 80, width: double.infinity),
+                ? Image.network(
+                    imageUrl!,
+                    height: 80,
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                  )
+                : const PlechapImagePlaceholder(
+                    height: 80,
+                    width: double.infinity,
+                  ),
           ),
           const SizedBox(height: 8),
-          Text(name, style: AppTypography.bodyMedium().copyWith(fontWeight: FontWeight.w600)),
-          Text(meta, style: AppTypography.labelSmall(color: AppColors.textSecondary)),
-          if (verified) ...[
-            const SizedBox(height: 6),
-            const _VerifiedBadge(),
-          ],
+          Text(
+            name,
+            style: AppTypography.bodyMedium().copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          Text(
+            meta,
+            style: AppTypography.labelSmall(color: AppColors.textSecondary),
+          ),
+          if (verified) ...[const SizedBox(height: 6), const _VerifiedBadge()],
         ],
       ),
     );
@@ -152,14 +176,18 @@ class PlechapListRow extends StatelessWidget {
               children: [
                 Text(
                   title,
-                  style: AppTypography.bodyMedium().copyWith(fontWeight: FontWeight.w600),
+                  style: AppTypography.bodyMedium().copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: AppTypography.labelSmall(color: AppColors.textSecondary),
+                  style: AppTypography.labelSmall(
+                    color: AppColors.textSecondary,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -220,15 +248,26 @@ class PlechapMenuTile extends StatelessWidget {
                 children: [
                   Text(
                     label,
-                    style: AppTypography.bodyMedium(color: color)
-                        .copyWith(fontWeight: FontWeight.w600),
+                    style: AppTypography.bodyMedium(
+                      color: color,
+                    ).copyWith(fontWeight: FontWeight.w600),
                   ),
                   if (subtitle != null)
-                    Text(subtitle!, style: AppTypography.labelSmall(color: AppColors.textSecondary)),
+                    Text(
+                      subtitle!,
+                      style: AppTypography.labelSmall(
+                        color: AppColors.textSecondary,
+                      ),
+                    ),
                 ],
               ),
             ),
-            trailing ?? Icon(Icons.chevron_right, size: 20, color: AppColors.textSecondary),
+            trailing ??
+                Icon(
+                  Icons.chevron_right,
+                  size: 20,
+                  color: AppColors.textSecondary,
+                ),
           ],
         ),
       ),

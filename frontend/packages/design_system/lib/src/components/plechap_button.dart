@@ -6,7 +6,7 @@ import '../theme/app_typography.dart';
 
 /// Bouton principal Pléchap — hauteur 48 dp (56 dp livreur),
 /// coins arrondis 12 dp, un seul bouton principal par écran.
-enum PlechapButtonVariant { primary, outline, dark }
+enum PlechapButtonVariant { primary, outline, dark, danger }
 
 class PlechapButton extends StatelessWidget {
   const PlechapButton({
@@ -34,20 +34,25 @@ class PlechapButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final (bg, fg, border) = switch (variant) {
       PlechapButtonVariant.primary => (
-          AppColors.primary,
-          AppColors.white,
-          Colors.transparent,
-        ),
+        AppColors.primary,
+        AppColors.white,
+        Colors.transparent,
+      ),
       PlechapButtonVariant.outline => (
-          AppColors.white,
-          AppColors.ink,
-          AppColors.ink,
-        ),
+        AppColors.white,
+        AppColors.ink,
+        AppColors.ink,
+      ),
       PlechapButtonVariant.dark => (
-          AppColors.ink,
-          AppColors.white,
-          Colors.transparent,
-        ),
+        AppColors.ink,
+        AppColors.white,
+        Colors.transparent,
+      ),
+      PlechapButtonVariant.danger => (
+        AppColors.error,
+        AppColors.white,
+        Colors.transparent,
+      ),
     };
 
     final child = isLoading
@@ -89,7 +94,9 @@ class PlechapButton extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(AppRadius.button),
-            border: variant == PlechapButtonVariant.outline
+            border:
+                variant == PlechapButtonVariant.outline ||
+                    variant == PlechapButtonVariant.danger
                 ? Border.all(color: border, width: 2)
                 : null,
           ),
@@ -99,6 +106,9 @@ class PlechapButton extends StatelessWidget {
       ),
     );
 
-    return Opacity(opacity: onPressed == null && !isLoading ? 0.5 : 1, child: button);
+    return Opacity(
+      opacity: onPressed == null && !isLoading ? 0.5 : 1,
+      child: button,
+    );
   }
 }

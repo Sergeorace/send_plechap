@@ -23,8 +23,9 @@ abstract final class AppTheme {
       fontFamily: AppTypography.firaSans,
       textTheme: TextTheme(
         displaySmall: AppTypography.displaySmall(color: AppColors.textPrimary),
-        headlineMedium:
-            AppTypography.headlineMedium(color: AppColors.textPrimary),
+        headlineMedium: AppTypography.headlineMedium(
+          color: AppColors.textPrimary,
+        ),
         titleLarge: AppTypography.titleLarge(color: AppColors.textPrimary),
         bodyLarge: AppTypography.bodyLarge(color: AppColors.textPrimary),
         bodyMedium: AppTypography.bodyMedium(color: AppColors.textSecondary),
@@ -57,10 +58,6 @@ abstract final class AppTheme {
 
   /// Ombre légère des cartes claires (maquette : ombre douce).
   static List<BoxShadow> get cardShadow => const [
-        BoxShadow(
-          color: Color(0x0F000000),
-          blurRadius: 12,
-          offset: Offset(0, 4),
-        ),
-      ];
+    BoxShadow(color: Color(0x0F000000), blurRadius: 12, offset: Offset(0, 4)),
+  ];
 }

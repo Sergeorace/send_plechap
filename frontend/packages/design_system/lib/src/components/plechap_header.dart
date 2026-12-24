@@ -31,7 +31,9 @@ class PlechapAppHeader extends StatelessWidget {
       child: Row(
         children: [
           PlechapAvatar(
-            initials: greetingName.isNotEmpty ? greetingName[0].toUpperCase() : 'P',
+            initials: greetingName.isNotEmpty
+                ? greetingName[0].toUpperCase()
+                : 'P',
             dark: true,
           ),
           const SizedBox(width: 10),
@@ -41,8 +43,9 @@ class PlechapAppHeader extends StatelessWidget {
               children: [
                 Text(
                   'Bon retour !',
-                  style: AppTypography.bodyLarge(color: AppColors.white)
-                      .copyWith(fontWeight: FontWeight.w700, fontSize: 15),
+                  style: AppTypography.bodyLarge(
+                    color: AppColors.white,
+                  ).copyWith(fontWeight: FontWeight.w700, fontSize: 15),
                 ),
                 Text(
                   '$greetingName · $roleLabel',
@@ -79,7 +82,11 @@ class _NotificationBell extends StatelessWidget {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            const Icon(Icons.notifications_none, size: 20, color: AppColors.ink),
+            const Icon(
+              Icons.notifications_none,
+              size: 20,
+              color: AppColors.ink,
+            ),
             Positioned(
               top: 9,
               right: 10,

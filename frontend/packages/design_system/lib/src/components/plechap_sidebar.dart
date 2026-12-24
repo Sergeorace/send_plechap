@@ -66,7 +66,10 @@ class PlechapSidebar extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 10),
-              Text(title, style: AppTypography.titleLarge(color: AppColors.white)),
+              Text(
+                title,
+                style: AppTypography.titleLarge(color: AppColors.white),
+              ),
             ],
           ),
           const SizedBox(height: 18),
@@ -78,7 +81,9 @@ class PlechapSidebar extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 14, bottom: 6),
                     child: Text(
                       section.label.toUpperCase(),
-                      style: AppTypography.labelSmall(color: const Color(0xFF9A9A9A)),
+                      style: AppTypography.labelSmall(
+                        color: const Color(0xFF9A9A9A),
+                      ),
                     ),
                   ),
                   for (final item in section.items)
@@ -133,7 +138,9 @@ class _SidebarItem extends StatelessWidget {
                   child: Text(
                     entry.label,
                     style: AppTypography.bodyMedium(
-                      color: selected ? AppColors.white : AppColors.textOnDarkMuted,
+                      color: selected
+                          ? AppColors.white
+                          : AppColors.textOnDarkMuted,
                     ),
                   ),
                 ),
