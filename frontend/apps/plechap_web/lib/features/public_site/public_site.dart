@@ -69,52 +69,66 @@ class PublicFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget col(String title, List<(String, String)> links) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    Widget col(String title, List<(String, String)> links) => Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Text(title, style: AppTypography.labelLarge(color: AppColors.white)),
-        const SizedBox(height: 10),
-        for (final l in links)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: GestureDetector(
-              onTap: () => context.go(l.$2),
-              child: Text(
-                l.$1,
-                style: const TextStyle(
-                  color: AppColors.textOnDarkMuted,
-                  fontSize: 13,
-                ),
+        Text(title, style: AppTypography.labelSmall(color: AppColors.white)),
+        const SizedBox(width: 10),
+        for (var i = 0; i < links.length; i++) ...[
+          if (i > 0)
+            const Text('·', style: TextStyle(color: AppColors.textOnDarkMuted)),
+          GestureDetector(
+            onTap: () => context.go(links[i].$2),
+            child: Text(
+              links[i].$1,
+              style: const TextStyle(
+                color: AppColors.textOnDarkMuted,
+                fontSize: 12,
               ),
             ),
           ),
+        ],
       ],
     );
 
     return Container(
       color: AppColors.ink,
-      padding: const EdgeInsets.symmetric(horizontal: 48, vertical: 36),
+      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1100),
           child: Wrap(
-            spacing: 96,
-            runSpacing: 32,
-            crossAxisAlignment: WrapCrossAlignment.start,
+            spacing: 64,
+            runSpacing: 16,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
+                  Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: AppColors.white,
+                      borderRadius: BorderRadius.circular(7),
+                    ),
+                    padding: const EdgeInsets.all(3),
+                    child: Image.asset(
+                      'packages/plechap_design_system/assets/images/logo.png',
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
                   Text(
                     'Pléchap',
-                    style: AppTypography.titleLarge(color: AppColors.white),
+                    style: AppTypography.labelLarge(color: AppColors.white),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(width: 10),
                   const Text(
-                    'Marketplace & livraison à Lomé',
+                    '· Marketplace & livraison à Lomé',
                     style: TextStyle(
                       color: AppColors.textOnDarkMuted,
-                      fontSize: 13,
+                      fontSize: 12,
                     ),
                   ),
                 ],
