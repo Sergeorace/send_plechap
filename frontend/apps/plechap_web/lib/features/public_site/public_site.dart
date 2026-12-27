@@ -111,8 +111,6 @@ class PublicHeader extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              PublicSearchField(onSubmitted: () => Navigator.of(ctx).pop()),
-              const SizedBox(height: 8),
               for (final l in publicNavLinks)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -203,12 +201,6 @@ class PublicHeader extends StatelessWidget {
             ),
           ),
           const Spacer(),
-          if (!compact)
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 320),
-              child: const PublicSearchField(),
-            ),
-          if (compact) const SizedBox(width: 8),
           if (compact)
             IconButton(
               icon: const Icon(Icons.menu, color: AppColors.white, size: 28),
@@ -606,24 +598,6 @@ class _HeroText extends StatelessWidget {
             fontSize: 15,
             height: 1.6,
           ),
-        ),
-        const SizedBox(height: 24),
-        Wrap(
-          spacing: 12,
-          runSpacing: 10,
-          children: [
-            PlechapButton(
-              label: 'Explorer les boutiques',
-              expand: false,
-              onPressed: () => context.go('/shops'),
-            ),
-            PlechapButton(
-              label: 'Comment ça marche',
-              expand: false,
-              variant: PlechapButtonVariant.outline,
-              onPressed: () => context.go('/how-it-works'),
-            ),
-          ],
         ),
       ],
     );
