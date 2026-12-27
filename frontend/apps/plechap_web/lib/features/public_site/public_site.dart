@@ -401,11 +401,6 @@ class LandingPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 18),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 520),
-                  child: const PublicSearchField(),
-                ),
-                const SizedBox(height: 18),
                 Wrap(
                   spacing: 12,
                   runSpacing: 10,
@@ -440,6 +435,13 @@ class LandingPage extends StatelessWidget {
                       context.go('/catalog?cat=${Uri.encodeComponent(c)}'),
                 ),
             ],
+          ),
+          const SizedBox(height: 20),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 560),
+              child: const PublicSearchField(),
+            ),
           ),
           const SizedBox(height: 24),
           PlechapSectionHeader(
