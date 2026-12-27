@@ -383,43 +383,37 @@ class LandingPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Hero
-          PlechapDarkCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Tout Lomé, livrée chez vous',
-                  style: AppTypography.displaySmall(color: AppColors.white),
-                ),
-                const SizedBox(height: 10),
-                const Text(
-                  'Achetez auprès des boutiques locales et recevez vos colis le jour même. Paiement Mobile Money, carte ou à la livraison.',
-                  style: TextStyle(
-                    color: AppColors.textOnDark,
-                    fontSize: 15,
-                    height: 1.5,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                Wrap(
-                  spacing: 12,
-                  runSpacing: 10,
-                  children: [
-                    PlechapButton(
-                      label: 'Explorer les boutiques',
-                      expand: false,
-                      onPressed: () => context.go('/shops'),
-                    ),
-                    PlechapButton(
-                      label: 'Comment ça marche',
-                      expand: false,
-                      variant: PlechapButtonVariant.outline,
-                      onPressed: () => context.go('/how-it-works'),
-                    ),
-                  ],
-                ),
-              ],
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(
+              horizontal: MediaQuery.sizeOf(context).width < 720 ? 24 : 48,
+              vertical: MediaQuery.sizeOf(context).width < 720 ? 32 : 48,
             ),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [AppColors.cream, AppColors.white],
+              ),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: MediaQuery.sizeOf(context).width < 720
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const _HeroText(),
+                      const SizedBox(height: 28),
+                      const Center(child: _HeroVisual()),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      const Expanded(child: _HeroText()),
+                      const SizedBox(width: 40),
+                      const _HeroVisual(),
+                    ],
+                  ),
           ),
           const SizedBox(height: 24),
           const PlechapSectionHeader(title: 'Catégories'),
@@ -571,6 +565,175 @@ class LandingPage extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Texte du hero : badge, titre, sous-titre et boutons.
+class _HeroText extends StatelessWidget {
+  const _HeroText();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: AppColors.primary.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: const Text(
+            'Marketplace & livraison à Lomé',
+            style: TextStyle(
+              color: AppColors.primary,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        const SizedBox(height: 18),
+        Text(
+          'Tout Lomé, livrée chez vous',
+          style: AppTypography.displaySmall(color: AppColors.ink),
+        ),
+        const SizedBox(height: 12),
+        const Text(
+          'Achetez auprès des boutiques locales et recevez vos colis le jour même. Paiement Mobile Money, carte ou à la livraison.',
+          style: TextStyle(
+            color: AppColors.textSecondary,
+            fontSize: 15,
+            height: 1.6,
+          ),
+        ),
+        const SizedBox(height: 24),
+        Wrap(
+          spacing: 12,
+          runSpacing: 10,
+          children: [
+            PlechapButton(
+              label: 'Explorer les boutiques',
+              expand: false,
+              onPressed: () => context.go('/shops'),
+            ),
+            PlechapButton(
+              label: 'Comment ça marche',
+              expand: false,
+              variant: PlechapButtonVariant.outline,
+              onPressed: () => context.go('/how-it-works'),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Visuel du hero : composition douce avec carte de livraison.
+class _HeroVisual extends StatelessWidget {
+  const _HeroVisual();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 300,
+      height: 240,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // halos décoratifs
+          Container(
+            width: 220,
+            height: 220,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.primary.withValues(alpha: 0.06),
+            ),
+          ),
+          Container(
+            width: 170,
+            height: 170,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.primaryLight.withValues(alpha: 0.18),
+            ),
+          ),
+          // carte de livraison
+          Container(
+            padding: const EdgeInsets.all(18),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: AppColors.border),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.ink.withValues(alpha: 0.06),
+                  blurRadius: 24,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    color: AppColors.cream,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: const Icon(
+                    Icons.two_wheeler,
+                    color: AppColors.primary,
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Colis en route',
+                  style: AppTypography.titleLarge(color: AppColors.ink),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Livraison le jour même',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _Dot(color: AppColors.primary),
+                    const SizedBox(width: 6),
+                    _Dot(color: AppColors.primaryLight),
+                    const SizedBox(width: 6),
+                    _Dot(color: AppColors.borderStrong),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Dot extends StatelessWidget {
+  const _Dot({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 8,
+      height: 8,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }
