@@ -374,38 +374,49 @@ class LandingPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Hero
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(
-              horizontal: MediaQuery.sizeOf(context).width < 720 ? 24 : 48,
-              vertical: MediaQuery.sizeOf(context).width < 720 ? 32 : 48,
-            ),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [AppColors.cream, AppColors.white],
-              ),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: MediaQuery.sizeOf(context).width < 720
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const _HeroText(),
-                      const SizedBox(height: 28),
-                      const Center(child: _HeroVisual()),
-                    ],
-                  )
-                : Row(
-                    children: [
-                      const Expanded(child: _HeroText()),
-                      const SizedBox(width: 40),
-                      const _HeroVisual(),
-                    ],
+          // Hero — photo vitrine en arrière-plan
+          ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: Container(
+              width: double.infinity,
+              constraints: const BoxConstraints(minHeight: 400),
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Image.asset(
+                      'assets/images/hero_vitrine.jpg',
+                      fit: BoxFit.cover,
+                    ),
                   ),
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                          colors: [
+                            AppColors.white.withValues(alpha: 0.94),
+                            AppColors.white.withValues(alpha: 0.72),
+                            AppColors.white.withValues(alpha: 0.25),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: Padding(
+                      padding: EdgeInsets.all(
+                        MediaQuery.sizeOf(context).width < 720 ? 24 : 48,
+                      ),
+                      child: const Align(
+                        alignment: Alignment.centerLeft,
+                        child: _HeroText(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: 24),
           const PlechapSectionHeader(title: 'Catégories'),
@@ -600,114 +611,6 @@ class _HeroText extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Visuel du hero : composition douce avec carte de livraison.
-class _HeroVisual extends StatelessWidget {
-  const _HeroVisual();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 300,
-      height: 240,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // halos décoratifs
-          Container(
-            width: 220,
-            height: 220,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.primary.withValues(alpha: 0.06),
-            ),
-          ),
-          Container(
-            width: 170,
-            height: 170,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.primaryLight.withValues(alpha: 0.18),
-            ),
-          ),
-          // carte de livraison
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: AppColors.white,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: AppColors.border),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.ink.withValues(alpha: 0.06),
-                  blurRadius: 24,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: AppColors.cream,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Icon(
-                    Icons.two_wheeler,
-                    color: AppColors.primary,
-                    size: 28,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  'Colis en route',
-                  style: AppTypography.titleLarge(color: AppColors.ink),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  'Livraison le jour même',
-                  style: TextStyle(
-                    color: AppColors.textSecondary,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _Dot(color: AppColors.primary),
-                    const SizedBox(width: 6),
-                    _Dot(color: AppColors.primaryLight),
-                    const SizedBox(width: 6),
-                    _Dot(color: AppColors.borderStrong),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Dot extends StatelessWidget {
-  const _Dot({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 8,
-      height: 8,
-      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }
