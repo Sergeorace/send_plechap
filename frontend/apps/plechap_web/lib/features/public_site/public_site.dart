@@ -385,68 +385,35 @@ class LandingPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Hero — photo vitrine en arrière-plan
-          ClipRRect(
-            borderRadius: BorderRadius.circular(24),
-            child: SizedBox(
-              width: double.infinity,
-              height: 560,
-              child: Stack(
-                children: [
-                  Positioned.fill(
-                    child: Image.asset(
-                      'assets/images/hero_vitrine.jpg',
-                      fit: BoxFit.cover,
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                          colors: [
-                            AppColors.white.withValues(alpha: 0.94),
-                            AppColors.white.withValues(alpha: 0.72),
-                            AppColors.white.withValues(alpha: 0.25),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned.fill(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: MediaQuery.sizeOf(context).width < 720
-                            ? 24
-                            : 48,
-                        vertical: MediaQuery.sizeOf(context).width < 720
-                            ? 28
-                            : 40,
-                      ),
-                      child: MediaQuery.sizeOf(context).width < 720
-                          ? const Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                _HeroText(),
-                                SizedBox(height: 20),
-                                _HeroSideInfo(),
-                              ],
-                            )
-                          : const Row(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                Expanded(child: _HeroText()),
-                                SizedBox(width: 40),
-                                _HeroSideInfo(),
-                              ],
-                            ),
-                    ),
-                  ),
-                ],
-              ),
+          // Hero — épuré : texte à gauche, photo arrondie à droite
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(
+              horizontal: MediaQuery.sizeOf(context).width < 720 ? 24 : 56,
+              vertical: MediaQuery.sizeOf(context).width < 720 ? 36 : 56,
             ),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [AppColors.cream, AppColors.white],
+              ),
+              borderRadius: BorderRadius.circular(28),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: MediaQuery.sizeOf(context).width < 720
+                ? const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [_HeroText(), SizedBox(height: 32), _HeroPhoto()],
+                  )
+                : const Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(child: _HeroText()),
+                      SizedBox(width: 48),
+                      _HeroPhoto(),
+                    ],
+                  ),
           ),
           const SizedBox(height: 24),
           const PlechapSectionHeader(title: 'Catégories'),
@@ -670,78 +637,58 @@ class _HeroText extends StatelessWidget {
   }
 }
 
-/// Colonne d'infos projet du hero : zones, suivi, livreurs.
-class _HeroSideInfo extends StatelessWidget {
-  const _HeroSideInfo();
-
-  static const _items = [
-    (
-      Icons.location_on_outlined,
-      'Toute Lomé livrée',
-      'Tokoin, Bè, Adidogomé, Cacavéli, Grand Marché et environs.',
-    ),
-    (
-      Icons.track_changes,
-      'Suivi en temps réel',
-      'Un code de suivi vous est communiqué dès la commande.',
-    ),
-    (
-      Icons.verified_user_outlined,
-      'Livreurs vérifiés',
-      'Identité et documents contrôlés avant activation.',
-    ),
-  ];
+/// Photo du hero : carte arrondie avec badge flottant.
+class _HeroPhoto extends StatelessWidget {
+  const _HeroPhoto();
 
   @override
   Widget build(BuildContext context) {
-    final cardWidth = MediaQuery.sizeOf(context).width < 720
-        ? MediaQuery.sizeOf(context).width - 48
-        : 280.0;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final item in _items)
-          Container(
-            width: cardWidth,
-            margin: const EdgeInsets.only(bottom: 8),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(
-              color: AppColors.white.withValues(alpha: 0.9),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: AppColors.cream,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(item.$1, color: AppColors.primary, size: 20),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(item.$2, style: AppTypography.titleLarge()),
-                      Text(
-                        item.$3,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 11.5,
-                          height: 1.35,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+    final compact = MediaQuery.sizeOf(context).width < 720;
+    return SizedBox(
+      width: compact ? double.infinity : 360,
+      height: compact ? 300 : 420,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: Image.asset(
+                'assets/images/hero_vitrine.jpg',
+                fit: BoxFit.cover,
+              ),
             ),
           ),
-      ],
+          Positioned(
+            left: 14,
+            bottom: 14,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              decoration: BoxDecoration(
+                color: AppColors.white,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.ink.withValues(alpha: 0.12),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.two_wheeler, size: 18, color: AppColors.primary),
+                  SizedBox(width: 8),
+                  Text(
+                    'Livraison le jour même',
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
