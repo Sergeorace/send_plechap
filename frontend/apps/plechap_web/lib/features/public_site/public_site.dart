@@ -270,7 +270,10 @@ class PublicFooter extends StatelessWidget {
 
     return Container(
       color: AppColors.ink,
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 20),
+      padding: EdgeInsets.symmetric(
+        horizontal: MediaQuery.sizeOf(context).width < 720 ? 16 : 32,
+        vertical: 20,
+      ),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 1100),
@@ -344,19 +347,27 @@ class PublicPage extends StatelessWidget {
           PublicHeader(title: title),
           Expanded(
             child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(
-                horizontal: MediaQuery.sizeOf(context).width < 720 ? 16 : 32,
-                vertical: 24,
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1100),
-                  child: child,
-                ),
+              child: Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: MediaQuery.sizeOf(context).width < 720
+                          ? 16
+                          : 32,
+                      vertical: 24,
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 1100),
+                        child: child,
+                      ),
+                    ),
+                  ),
+                  const PublicFooter(),
+                ],
               ),
             ),
           ),
-          const PublicFooter(),
         ],
       ),
     );
@@ -645,29 +656,52 @@ class _HowStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = _data[index];
-    return PlechapCard(
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: 20,
-            backgroundColor: AppColors.primary,
-            child: Text(
-              s.$1,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
+          Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.cream,
+                  border: Border.all(color: AppColors.primaryLight),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  s.$1,
+                  style: AppTypography.titleLarge(color: AppColors.primary),
+                ),
               ),
-            ),
+              const Spacer(),
+              Icon(
+                switch (index) {
+                  0 => Icons.storefront_outlined,
+                  1 => Icons.payments_outlined,
+                  _ => Icons.two_wheeler_outlined,
+                },
+                color: AppColors.primaryLight,
+                size: 26,
+              ),
+            ],
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 14),
           Text(s.$2, style: AppTypography.titleLarge()),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
             s.$3,
             style: const TextStyle(
               color: AppColors.textSecondary,
-              height: 1.4,
+              height: 1.5,
               fontSize: 13,
             ),
           ),
