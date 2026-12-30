@@ -32,25 +32,25 @@ Référence : `Cahier_des_charges_Plechap (1).pdf` v1.1 (décembre 2026).
 | RF-CPT-09 | CPT | M | Sessions sécurisées : jeton d’accès de courte durée, jeton de renouvellement rotatif, stockage chiffré sur l’appareil (Keychain / Keystore). | Testé | TokenService (access 15 min + refresh rotatif) | tests/Feature/AuthTest.php | |
 | RF-CPT-10 | CPT | S | Code PIN et biométrie (empreinte, visage) pour déverrouiller l’application et valider les opérations sensibles (retrait d’argent, reversement). | En cours | MeController::setPin (PIN ; biométrie côté client) |  | |
 | RF-CPT-11 | CPT | S | Changement de numéro de téléphone avec nouvelle vérification OTP ; récupération de compte. | Testé | MeController phone/change+confirm | tests/Feature/AuthTest.php | |
-| RF-BOU-01 | BOU | M | Création de la boutique : nom, identifiant d’adresse unique, logo, bannière, description, catégorie, téléphone, WhatsApp, adresse de retrait avec position, horaires. | À analyser | | | |
-| RF-BOU-02 | BOU | M | États de la boutique : en attente, active, suspendue, fermée temporairement (mode vacances). | À analyser | | | |
-| RF-BOU-03 | BOU | M | Tableau de bord : commandes du jour, chiffre d’affaires, articles en rupture, fonds en attente de reversement, avis récents. | À analyser | | | |
-| RF-BOU-04 | BOU | S | Paramètres : moyens de paiement acceptés, frais de livraison payés par le commerçant, le client ou partagés, seuil de livraison offerte, politique de retour, zones desservies. | À analyser | | | |
-| RF-BOU-05 | BOU | M | Partage : lien et QR code de la boutique et de chaque article, message WhatsApp préformaté (partage natif Flutter). | À analyser | | | |
-| RF-BOU-06 | BOU | C | Personnalisation : thème de couleurs, message d’accueil, liens vers les réseaux sociaux. | À analyser | | | |
-| RF-BOU-07 | BOU | C | Plusieurs boutiques pour un même commerçant. | À analyser | | | |
-| RF-BOU-08 | BOU | C | Statistiques : visites, articles les plus vus, taux de conversion. | À analyser | | | |
-| RF-BOU-09 | BOU | S | Invitation de livreurs privés du commerçant par lien ou numéro de téléphone. · Cahier des charges | À analyser | | | |
-| RF-ART-01 | ART | M | Création d’un article : titre, description, catégorie, prix, photos (jusqu’à 8), taille du colis (petit, moyen, volumineux, fragile), état (neuf ou occasion). | À analyser | | | |
-| RF-ART-02 | ART | S | Variantes (taille, couleur, pointure) avec prix, stock et photo propres. | À analyser | | | |
-| RF-ART-03 | ART | M | Stock par article ou variante : alerte de seuil bas, décrémentation à la confirmation, remise en stock à l’annulation, état « épuisé » à zéro. | À analyser | | | |
-| RF-ART-04 | ART | M | États d’un article : brouillon, publié, masqué, épuisé, archivé. | À analyser | | | |
-| RF-ART-05 | ART | M | Publication rapide depuis le mobile : photo prise à la caméra, compressée sur l’appareil avant envoi, brouillon conservé hors connexion. | À analyser | | | |
-| RF-ART-06 | ART | M | Catégories et sous-catégories gérées par l’administrateur ; étiquettes libres. | À analyser | | | |
-| RF-ART-07 | ART | S | Signalement d’un article, retrait par l’administrateur, liste des produits interdits. | À analyser | | | |
-| RF-ART-08 | ART | C | Prix promotionnel avec dates de début et de fin ; codes promo. | À analyser | | | |
-| RF-ART-09 | ART | C | Duplication d’un article, modification en lot des prix et du stock, import Excel ou CSV. | À analyser | | | |
-| RF-ART-10 | ART | S | Historique des mouvements de stock (entrées, ventes, corrections). | À analyser | | | |
+| RF-BOU-01 | BOU | M | Création de la boutique : nom, identifiant d’adresse unique, logo, bannière, description, catégorie, téléphone, WhatsApp, adresse de retrait avec position, horaires. | Testé | MerchantShopController::store (+ slug auto, rôle merchant) | tests/Feature/MerchantCatalogTest.php |  |
+| RF-BOU-02 | BOU | M | États de la boutique : en attente, active, suspendue, fermée temporairement (mode vacances). | Implémenté | MerchantShopController::updateStatus (owner: active/temporarily_closed ; pending/suspended réservé admin — endpoint admin en phase ADM) | tests/Feature/MerchantCatalogTest.php |  |
+| RF-BOU-03 | BOU | M | Tableau de bord : commandes du jour, chiffre d’affaires, articles en rupture, fonds en attente de reversement, avis récents. | Implémenté | MerchantShopController::dashboard (commandes du jour, CA, rupture, reversement, avis ; reversement alimenté phase Wallet) | tests/Feature/MerchantCatalogTest.php |  |
+| RF-BOU-04 | BOU | S | Paramètres : moyens de paiement acceptés, frais de livraison payés par le commerçant, le client ou partagés, seuil de livraison offerte, politique de retour, zones desservies. | Testé | MerchantShopController::updateSettings | tests/Feature/MerchantCatalogTest.php |  |
+| RF-BOU-05 | BOU | M | Partage : lien et QR code de la boutique et de chaque article, message WhatsApp préformaté (partage natif Flutter). | Implémenté | MerchantShopController::share (liens boutique/produits + texte WhatsApp ; QR côté client) | tests/Feature/MerchantCatalogTest.php |  |
+| RF-BOU-06 | BOU | C | Personnalisation : thème de couleurs, message d’accueil, liens vers les réseaux sociaux. | Implémenté | champs theme/social_links/welcome_message dans Shop + update | tests/Feature/MerchantCatalogTest.php |  |
+| RF-BOU-07 | BOU | C | Plusieurs boutiques pour un même commerçant. | Testé | POST /merchant/shops illimité par propriétaire | tests/Feature/MerchantCatalogTest.php |  |
+| RF-BOU-08 | BOU | C | Statistiques : visites, articles les plus vus, taux de conversion. | En cours | compteurs visit_count/view_count/sold_count en place ; endpoint statistiques à ajouter | tests/Feature/PublicCatalogTest.php |  |
+| RF-BOU-09 | BOU | S | Invitation de livreurs privés du commerçant par lien ou numéro de téléphone. · Cahier des charges | À analyser |  |  |  |
+| RF-ART-01 | ART | M | Création d’un article : titre, description, catégorie, prix, photos (jusqu’à 8), taille du colis (petit, moyen, volumineux, fragile), état (neuf ou occasion). | Testé | MerchantProductController::store (photos ≤8, variantes, étiquettes, lot) | tests/Feature/MerchantCatalogTest.php |  |
+| RF-ART-02 | ART | S | Variantes (taille, couleur, pointure) avec prix, stock et photo propres. | Implémenté | MerchantProductController store/update/destroyVariant + sync dans store/update | tests/Feature/MerchantCatalogTest.php |  |
+| RF-ART-03 | ART | M | Stock par article ou variante : alerte de seuil bas, décrémentation à la confirmation, remise en stock à l’annulation, état « épuisé » à zéro. | Testé | MerchantProductController::updateStock (seuil d alerte, sold_out auto, stock_after) | tests/Feature/MerchantCatalogTest.php |  |
+| RF-ART-04 | ART | M | États d’un article : brouillon, publié, masqué, épuisé, archivé. | Testé | statuts draft/published/hidden/archived/sold_out + transitions | tests/Feature/MerchantCatalogTest.php |  |
+| RF-ART-05 | ART | M | Publication rapide depuis le mobile : photo prise à la caméra, compressée sur l’appareil avant envoi, brouillon conservé hors connexion. | Implémenté | upload photos compressé côté client + endpoint /photos ; brouillon hors-ligne = frontend | tests/Feature/MerchantCatalogTest.php |  |
+| RF-ART-06 | ART | M | Catégories et sous-catégories gérées par l’administrateur ; étiquettes libres. | À analyser | catégories publiques en lecture (GET /categories) ; CRUD admin en phase ADM |  |  |
+| RF-ART-07 | ART | S | Signalement d’un article, retrait par l’administrateur, liste des produits interdits. | À analyser |  |  |  |
+| RF-ART-08 | ART | C | Prix promotionnel avec dates de début et de fin ; codes promo. | Implémenté | champs promo_price_xof/promo_starts_at/promo_ends_at sur produit ; table promo_codes sans CRUD marchand pour l instant |  |  |
+| RF-ART-09 | ART | C | Duplication d’un article, modification en lot des prix et du stock, import Excel ou CSV. | Implémenté | MerchantProductController::duplicate + bulkUpdate ; import CSV/Excel à venir |  |  |
+| RF-ART-10 | ART | S | Historique des mouvements de stock (entrées, ventes, corrections). | Testé | MerchantProductController::stockMovements | tests/Feature/MerchantCatalogTest.php |  |
 | RF-CMD-01 | CMD | M | Panier persistant (compte ou invité) avec vérification du stock à chaque modification. | À analyser | | | |
 | RF-CMD-02 | CMD | M | Un panier contenant des articles de plusieurs boutiques est scindé en une commande par boutique, chacune avec sa livraison et ses frais. | À analyser | | | |
 | RF-CMD-03 | CMD | M | Tunnel de commande en quatre étapes : adresse, créneau, paiement, confirmation. | À analyser | | | |
