@@ -23,7 +23,12 @@ class TrackingController extends ApiController
 
         // Identité publique contrôlée du livreur : jamais de téléphone ni GPS exact (RF-VIT-07).
         $courier = $delivery->courier;
-        $lastPosition = $delivery->gpsPositions()->latest('recorded_at')->first();
+
+        // Position du livreur : uniquement pendant la mission (SUI-02/04) —
+        // masquée avant attribution et après clôture (vie privée, LVR-12).
+        $lastPosition = $delivery->isActive() && $delivery->courier_id
+            ? $delivery->gpsPositions()->latest('recorded_at')->first()
+            : null;
 
         return $this->ok([
             'tracking_number' => $delivery->tracking_number,
@@ -47,6 +52,12 @@ class TrackingController extends ApiController
                 'longitude' => $lastPosition->longitude,
                 'recorded_at' => $lastPosition->recorded_at->toIso8601String(),
                 'age_seconds' => $lastPosition->recorded_at->diffInSeconds(now()),
+                // Fraîcheur : position considérée « en direct » si < 30 s (SUI-03).
+                'fresh' => $lastPosition->recorded_at->diffInSeconds(now()) <= 30,
+            ] : null,
+            'cod' => $delivery->cod_amount_xof ? [
+                'amount_xof' => $delivery->cod_amount_xof,
+                'method' => $delivery->cod_method,
             ] : null,
             'timeline' => $delivery->statusHistories->map(fn (DeliveryStatusHistory $h) => [
                 'status' => $h->status,

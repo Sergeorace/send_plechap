@@ -2,6 +2,8 @@
 
 namespace App\Modules\Orders\Http\Controllers;
 
+use App\Modules\Deliveries\Services\AttributionService;
+use App\Modules\Deliveries\Services\DeliveryService;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Models\OrderItem;
 use App\Modules\Orders\Models\OrderStatusHistory;
@@ -22,6 +24,11 @@ use Illuminate\Validation\ValidationException;
  */
 class MerchantOrderController extends ApiController
 {
+    public function __construct(
+        private DeliveryService $deliveries,
+        private AttributionService $attribution,
+    ) {}
+
     /** GET /merchant/shops/{shop}/orders — file des commandes de la boutique. */
     public function index(Request $request, Shop $shop): JsonResponse
     {
@@ -70,6 +77,8 @@ class MerchantOrderController extends ApiController
             ]);
             $this->history($order, Order::STATUS_PENDING_MERCHANT, Order::STATUS_CONFIRMED, $request->user(), 'merchant');
         });
+
+        $this->createDeliveryFor($order->fresh());
 
         return $this->ok($this->detail($order->fresh(['items', 'user:id,name,phone', 'shop:id,name,slug'])));
     }
@@ -191,6 +200,7 @@ class MerchantOrderController extends ApiController
                 'delivery_slot' => $data['delivery_slot'] ?? null,
                 'delivery_method' => $data['delivery_method'] ?? 'standard',
                 'delivery_fee_payer' => 'customer',
+                'delivery_address_snapshot' => $data['delivery_address'] ?? null,
                 'notes' => $data['notes'] ?? null,
                 'source' => 'manual',
                 'confirmed_by' => $request->user()->id,
@@ -220,10 +230,28 @@ class MerchantOrderController extends ApiController
             return $order;
         });
 
+        $this->createDeliveryFor($order->fresh());
+
         return $this->created($this->detail($order->fresh(['items', 'shop:id,name,slug'])));
     }
 
     // ------------------------------------------------------------------
+
+    /**
+     * Crée la livraison de la commande confirmée puis lance l'attribution
+     * automatique (LIV-01/04). Sans livreur éligible, la livraison passe en
+     * `failed` — réattribuable plus tard par la boutique.
+     */
+    private function createDeliveryFor(Order $order): void
+    {
+        if ($order->delivery_id || ! $order->shop) {
+            return;
+        }
+
+        $delivery = $this->deliveries->createForOrder($order);
+        $order->update(['delivery_id' => $delivery->id]);
+        $this->attribution->offer($delivery);
+    }
 
     /** Décrémente le stock à la confirmation (ART-03) avec mouvements tracés. */
     private function decrementStock(Order $order, int $actorId): void
