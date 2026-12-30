@@ -385,35 +385,54 @@ class LandingPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Hero — épuré : texte à gauche, photo arrondie à droite
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(
-              horizontal: MediaQuery.sizeOf(context).width < 720 ? 24 : 56,
-              vertical: MediaQuery.sizeOf(context).width < 720 ? 36 : 56,
-            ),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [AppColors.cream, AppColors.white],
-              ),
-              borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: AppColors.border),
-            ),
-            child: MediaQuery.sizeOf(context).width < 720
-                ? const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [_HeroText(), SizedBox(height: 32), _HeroPhoto()],
-                  )
-                : const Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Expanded(child: _HeroText()),
-                      SizedBox(width: 48),
-                      _HeroPhoto(),
-                    ],
+          // Hero — photo en arrière-plan, overlay blanc doux
+          ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: SizedBox(
+              width: double.infinity,
+              height: MediaQuery.sizeOf(context).width < 720 ? 620 : 520,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Image.asset(
+                      'assets/images/hero_vitrine.jpg',
+                      fit: BoxFit.cover,
+                    ),
                   ),
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                          colors: [
+                            AppColors.white.withValues(alpha: 0.92),
+                            AppColors.white.withValues(alpha: 0.68),
+                            AppColors.white.withValues(alpha: 0.15),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned.fill(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: MediaQuery.sizeOf(context).width < 720
+                            ? 24
+                            : 56,
+                        vertical: MediaQuery.sizeOf(context).width < 720
+                            ? 36
+                            : 48,
+                      ),
+                      child: const Align(
+                        alignment: Alignment.centerLeft,
+                        child: _HeroText(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
           const SizedBox(height: 24),
           const PlechapSectionHeader(title: 'Catégories'),
@@ -633,62 +652,6 @@ class _HeroText extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-/// Photo du hero : carte arrondie avec badge flottant.
-class _HeroPhoto extends StatelessWidget {
-  const _HeroPhoto();
-
-  @override
-  Widget build(BuildContext context) {
-    final compact = MediaQuery.sizeOf(context).width < 720;
-    return SizedBox(
-      width: compact ? double.infinity : 360,
-      height: compact ? 300 : 420,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(22),
-              child: Image.asset(
-                'assets/images/hero_vitrine.jpg',
-                fit: BoxFit.cover,
-              ),
-            ),
-          ),
-          Positioned(
-            left: 14,
-            bottom: 14,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.ink.withValues(alpha: 0.12),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(Icons.two_wheeler, size: 18, color: AppColors.primary),
-                  SizedBox(width: 8),
-                  Text(
-                    'Livraison le jour même',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
