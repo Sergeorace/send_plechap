@@ -377,9 +377,9 @@ class LandingPage extends StatelessWidget {
           // Hero — photo vitrine en arrière-plan
           ClipRRect(
             borderRadius: BorderRadius.circular(24),
-            child: Container(
+            child: SizedBox(
               width: double.infinity,
-              height: MediaQuery.sizeOf(context).width < 720 ? 380 : 420,
+              height: MediaQuery.sizeOf(context).width < 720 ? 460 : 560,
               child: Stack(
                 children: [
                   Positioned.fill(
@@ -544,27 +544,54 @@ class LandingPage extends StatelessWidget {
           const SizedBox(height: 24),
           const PlechapSectionHeader(title: 'Devenir livreur'),
           PlechapCard(
-            child: Row(
-              children: [
-                const Icon(
-                  Icons.two_wheeler,
-                  size: 40,
-                  color: AppColors.primary,
-                ),
-                const SizedBox(width: 16),
-                const Expanded(
-                  child: Text(
-                    'Gagnez jusqu\'à 3 000 FCFA par course. Inscription en ligne, documents vérifiés sous 48 h.',
-                    style: TextStyle(fontSize: 15, height: 1.5),
+            child: MediaQuery.sizeOf(context).width < 720
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.two_wheeler,
+                            size: 40,
+                            color: AppColors.primary,
+                          ),
+                          const SizedBox(width: 16),
+                          const Expanded(
+                            child: Text(
+                              'Gagnez jusqu\'à 3 000 FCFA par course. Inscription en ligne, documents vérifiés sous 48 h.',
+                              style: TextStyle(fontSize: 15, height: 1.5),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      PlechapButton(
+                        label: 'S\'inscrire',
+                        onPressed: () => context.go('/register/courier'),
+                      ),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      const Icon(
+                        Icons.two_wheeler,
+                        size: 40,
+                        color: AppColors.primary,
+                      ),
+                      const SizedBox(width: 16),
+                      const Expanded(
+                        child: Text(
+                          'Gagnez jusqu\'à 3 000 FCFA par course. Inscription en ligne, documents vérifiés sous 48 h.',
+                          style: TextStyle(fontSize: 15, height: 1.5),
+                        ),
+                      ),
+                      PlechapButton(
+                        label: 'S\'inscrire',
+                        expand: false,
+                        onPressed: () => context.go('/register/courier'),
+                      ),
+                    ],
                   ),
-                ),
-                PlechapButton(
-                  label: 'S\'inscrire',
-                  expand: false,
-                  onPressed: () => context.go('/register/courier'),
-                ),
-              ],
-            ),
           ),
         ],
       ),
@@ -581,22 +608,6 @@ class _HeroText extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: const Text(
-            'Marketplace & livraison à Lomé',
-            style: TextStyle(
-              color: AppColors.primary,
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        const SizedBox(height: 18),
         Text(
           'Tout Lomé, livrée chez vous',
           style: AppTypography.displaySmall(color: AppColors.ink),
@@ -689,25 +700,21 @@ class AboutPage extends StatelessWidget {
             style: TextStyle(fontSize: 15, height: 1.6),
           ),
           const SizedBox(height: 20),
-          Row(
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
             children: [
-              Expanded(
-                child: PlechapStatTile(
-                  value: '150+',
-                  label: 'Boutiques partenaires',
+              for (final t in const [
+                ('150+', 'Boutiques partenaires'),
+                ('12 000+', 'Clients actifs'),
+                ('200+', 'Livreurs'),
+              ])
+                SizedBox(
+                  width: MediaQuery.sizeOf(context).width < 720
+                      ? (MediaQuery.sizeOf(context).width - 56) / 2
+                      : 240,
+                  child: PlechapStatTile(value: t.$1, label: t.$2),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: PlechapStatTile(
-                  value: '12 000+',
-                  label: 'Clients actifs',
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: PlechapStatTile(value: '200+', label: 'Livreurs'),
-              ),
             ],
           ),
         ],
@@ -1179,28 +1186,21 @@ class DeliveryPage extends StatelessWidget {
             style: TextStyle(fontSize: 15, height: 1.6),
           ),
           const SizedBox(height: 20),
-          Row(
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
             children: [
-              Expanded(
-                child: PlechapStatTile(
-                  value: '45 min',
-                  label: 'Livraison express',
+              for (final t in const [
+                ('45 min', 'Livraison express'),
+                ('1 000', 'FCFA livraison standard'),
+                ('100%', 'Livreurs vérifiés'),
+              ])
+                SizedBox(
+                  width: MediaQuery.sizeOf(context).width < 720
+                      ? (MediaQuery.sizeOf(context).width - 56) / 2
+                      : 240,
+                  child: PlechapStatTile(value: t.$1, label: t.$2),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: PlechapStatTile(
-                  value: '1 000',
-                  label: 'FCFA livraison standard',
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: PlechapStatTile(
-                  value: '100%',
-                  label: 'Livreurs vérifiés',
-                ),
-              ),
             ],
           ),
         ],
