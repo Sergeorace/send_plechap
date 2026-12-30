@@ -633,48 +633,6 @@ class _HeroText extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 22),
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          children: [
-            for (final t in const [
-              ('150+', 'boutiques'),
-              ('12 000+', 'clients'),
-              ('200+', 'livreurs'),
-            ])
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.white,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.border),
-                ),
-                child: Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(
-                        text: t.$1,
-                        style: AppTypography.titleLarge(
-                          color: AppColors.primary,
-                        ),
-                      ),
-                      TextSpan(
-                        text: ' ${t.$2}',
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 14),
         const Wrap(
           spacing: 8,
           runSpacing: 6,
@@ -702,18 +660,18 @@ class _HeroInfoChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
       decoration: BoxDecoration(
         color: AppColors.white.withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(24),
         border: Border.all(color: AppColors.border),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: AppColors.primary),
-          const SizedBox(width: 5),
-          Text(label, style: const TextStyle(fontSize: 12)),
+          Icon(icon, size: 20, color: AppColors.primary),
+          const SizedBox(width: 7),
+          Text(label, style: const TextStyle(fontSize: 13)),
         ],
       ),
     );
