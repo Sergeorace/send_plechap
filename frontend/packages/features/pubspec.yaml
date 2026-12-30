@@ -1,0 +1,28 @@
+name: plechap_features
+description: Pléchap feature modules — feature-first Clean Architecture implementations.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.9.0
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^2.6.1
+  go_router: ^15.1.2
+  material_ui: ^1.14.0
+  plechap_core:
+    path: ../core
+  plechap_data:
+    path: ../data
+  plechap_design_system:
+    path: ../design_system
+  plechap_domain:
+    path: ../domain
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
