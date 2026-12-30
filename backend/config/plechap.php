@@ -24,6 +24,7 @@ return [
     ],
 
     'delivery' => [
+        'default_fee_xof' => 1000,   // tarif de repli hors grille de zones
         'geofence_radius_meters' => 150, // RF-CNF-03
         'offer_timeout_seconds' => 60,  // RF-LIV-05
         'initial_search_radius_km' => 2,

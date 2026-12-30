@@ -5,6 +5,7 @@ namespace App\Modules\Shops\Models;
 use App\Models\User;
 use App\Modules\Addresses\Models\City;
 use App\Modules\Addresses\Models\Neighborhood;
+use App\Modules\Orders\Models\Order;
 use App\Modules\Products\Models\Category;
 use App\Modules\Products\Models\Product;
 use Illuminate\Database\Eloquent\Model;
@@ -78,6 +79,11 @@ class Shop extends Model
     public function settings(): HasOne
     {
         return $this->hasOne(ShopSetting::class);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
     }
 
     public function isPubliclyVisible(): bool
