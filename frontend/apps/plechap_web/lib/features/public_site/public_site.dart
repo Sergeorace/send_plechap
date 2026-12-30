@@ -390,7 +390,7 @@ class LandingPage extends StatelessWidget {
             borderRadius: BorderRadius.circular(24),
             child: SizedBox(
               width: double.infinity,
-              height: MediaQuery.sizeOf(context).width < 720 ? 460 : 560,
+              height: 560,
               child: Stack(
                 children: [
                   Positioned.fill(
@@ -416,13 +416,32 @@ class LandingPage extends StatelessWidget {
                   ),
                   Positioned.fill(
                     child: Padding(
-                      padding: EdgeInsets.all(
-                        MediaQuery.sizeOf(context).width < 720 ? 24 : 48,
+                      padding: EdgeInsets.symmetric(
+                        horizontal: MediaQuery.sizeOf(context).width < 720
+                            ? 24
+                            : 48,
+                        vertical: MediaQuery.sizeOf(context).width < 720
+                            ? 28
+                            : 40,
                       ),
-                      child: const Align(
-                        alignment: Alignment.centerLeft,
-                        child: _HeroText(),
-                      ),
+                      child: MediaQuery.sizeOf(context).width < 720
+                          ? const Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                _HeroText(),
+                                SizedBox(height: 20),
+                                _HeroSideInfo(),
+                              ],
+                            )
+                          : const Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                Expanded(child: _HeroText()),
+                                SizedBox(width: 40),
+                                _HeroSideInfo(),
+                              ],
+                            ),
                     ),
                   ),
                 ],
@@ -646,6 +665,82 @@ class _HeroText extends StatelessWidget {
             ),
           ],
         ),
+      ],
+    );
+  }
+}
+
+/// Colonne d'infos projet du hero : zones, suivi, livreurs.
+class _HeroSideInfo extends StatelessWidget {
+  const _HeroSideInfo();
+
+  static const _items = [
+    (
+      Icons.location_on_outlined,
+      'Toute Lomé livrée',
+      'Tokoin, Bè, Adidogomé, Cacavéli, Grand Marché et environs.',
+    ),
+    (
+      Icons.track_changes,
+      'Suivi en temps réel',
+      'Un code de suivi vous est communiqué dès la commande.',
+    ),
+    (
+      Icons.verified_user_outlined,
+      'Livreurs vérifiés',
+      'Identité et documents contrôlés avant activation.',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final cardWidth = MediaQuery.sizeOf(context).width < 720
+        ? MediaQuery.sizeOf(context).width - 48
+        : 280.0;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (final item in _items)
+          Container(
+            width: cardWidth,
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppColors.white.withValues(alpha: 0.9),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(
+                    color: AppColors.cream,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(item.$1, color: AppColors.primary, size: 20),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(item.$2, style: AppTypography.titleLarge()),
+                      Text(
+                        item.$3,
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 11.5,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }
