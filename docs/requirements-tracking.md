@@ -8,15 +8,15 @@ Référence : `Cahier_des_charges_Plechap (1).pdf` v1.1 (décembre 2026).
 
 | Référence | Module | Prio | Description | Statut | Fichiers / composants | Tests | Validation |
 |---|---|---|---|---|---|---|---|
-| RF-VIT-01 | VIT | M | Page d’accueil : bannière, catégories, produits à la une, nouvelles boutiques, livreurs disponibles, champ de suivi par code. | À analyser | | | |
-| RF-VIT-02 | VIT | M | Catalogue public paginé (défilement progressif) des articles de toutes les boutiques actives : photo, prix en FCFA, boutique, quartier. | À analyser | | | |
-| RF-VIT-03 | VIT | M | Recherche par mot-clé et filtres (catégorie, fourchette de prix, boutique, quartier, disponibilité) ; tri par nouveauté, prix ou popularité. | À analyser | | | |
-| RF-VIT-04 | VIT | M | Fiche article : galerie de photos, description, variantes, stock, boutique, avis, articles similaires, boutons « Ajouter au panier » et « Commander par WhatsApp ». | À analyser | | | |
-| RF-VIT-05 | VIT | M | Annuaire des boutiques et fiche boutique (logo, bannière, horaires, adresse, note, badge, articles) avec une adresse propre du type /boutique/nom-de-la-boutique. | À analyser | | | |
-| RF-VIT-06 | VIT | M | Livreurs disponibles : liste des livreurs en ligne (prénom, photo, véhicule, quartier de travail, note, nombre de courses), mise à jour en quasi temps réel. | À analyser | | | |
-| RF-VIT-07 | VIT | M | Le téléphone et la position exacte d’un livreur ne sont jamais publics ; son affichage sur le site est soumis à son consentement. | À analyser | | | |
-| RF-VIT-08 | VIT | M | Suivi par code : saisie du numéro de suivi puis accès à la page de suivi sans compte. | À analyser | | | |
-| RF-VIT-09 | VIT | M | Pages d’information : à propos, fonctionnement, grille des tarifs de livraison, FAQ, contact, conditions d’utilisation, confidentialité. | À analyser | | | |
+| RF-VIT-01 | VIT | M | Page d’accueil : bannière, catégories, produits à la une, nouvelles boutiques, livreurs disponibles, champ de suivi par code. | Testé | Vitrine/HomeController::home | tests/Feature/PublicCatalogTest.php | |
+| RF-VIT-02 | VIT | M | Catalogue public paginé (défilement progressif) des articles de toutes les boutiques actives : photo, prix en FCFA, boutique, quartier. | Testé | Products/PublicProductController::index | tests/Feature/PublicCatalogTest.php | |
+| RF-VIT-03 | VIT | M | Recherche par mot-clé et filtres (catégorie, fourchette de prix, boutique, quartier, disponibilité) ; tri par nouveauté, prix ou popularité. | Testé | Products/PublicProductController::index | tests/Feature/PublicCatalogTest.php | |
+| RF-VIT-04 | VIT | M | Fiche article : galerie de photos, description, variantes, stock, boutique, avis, articles similaires, boutons « Ajouter au panier » et « Commander par WhatsApp ». | Testé | Products/PublicProductController::show + ProductResource | tests/Feature/PublicCatalogTest.php | |
+| RF-VIT-05 | VIT | M | Annuaire des boutiques et fiche boutique (logo, bannière, horaires, adresse, note, badge, articles) avec une adresse propre du type /boutique/nom-de-la-boutique. | Testé | Shops/PublicShopController (index, show, alias /boutique/{slug}) | tests/Feature/PublicCatalogTest.php | |
+| RF-VIT-06 | VIT | M | Livreurs disponibles : liste des livreurs en ligne (prénom, photo, véhicule, quartier de travail, note, nombre de courses), mise à jour en quasi temps réel. | Implémenté | Couriers/PublicCourierController::index (quasi temps réel via Reverb à venir) | | |
+| RF-VIT-07 | VIT | M | Le téléphone et la position exacte d’un livreur ne sont jamais publics ; son affichage sur le site est soumis à son consentement. | Implémenté | PublicCourierController n’expose ni téléphone ni position ; filtré par `public_listing_consent` | | |
+| RF-VIT-08 | VIT | M | Suivi par code : saisie du numéro de suivi puis accès à la page de suivi sans compte. | Testé | Tracking/TrackingController::track | tests/Feature/PublicCatalogTest.php | |
+| RF-VIT-09 | VIT | M | Pages d’information : à propos, fonctionnement, grille des tarifs de livraison, FAQ, contact, conditions d’utilisation, confidentialité. | Implémenté | Vitrine/HomeController (info-pages, delivery-pricing) ; rendu frontend à brancher | | |
 | RF-VIT-10 | VIT | M | Pages « Devenir commerçant » et « Devenir livreur » avec formulaire d’inscription. | À analyser | | | |
 | RF-VIT-11 | VIT | S | Pages de partage légères générées par le serveur (balises Open Graph, données structurées produit, plan du site) : aperçu WhatsApp/Facebook et référencement naturel. | À analyser | | | |
 | RF-VIT-12 | VIT | M | Performance web : images WebP redimensionnées, chargement différé, composants Flutter différés (deferred), mode économie de données. | À analyser | | | |

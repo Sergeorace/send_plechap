@@ -20,6 +20,7 @@ class AuthenticationServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        $this->loadRoutesFrom(__DIR__.'/../Routes/api.php');
+        // Les routes du module sont chargées par AppServiceProvider
+        // (convention commune à tous les modules).
     }
 }

@@ -19,6 +19,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Charge automatiquement les routes de chaque module
+        // (app/Modules/<Module>/Routes/api.php).
+        foreach (glob(app_path('Modules/*/Routes/api.php')) ?: [] as $routeFile) {
+            $this->loadRoutesFrom($routeFile);
+        }
     }
 }

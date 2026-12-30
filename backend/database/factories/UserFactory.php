@@ -20,7 +20,7 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'phone' => '+228'.fake()->numerify('########'),
             'phone_verified_at' => now(),
-            'email' => fake()->optional()->unique()->safeEmail(),
+            'email' => fake()->optional()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'status' => 'active',
