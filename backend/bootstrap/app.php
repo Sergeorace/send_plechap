@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureIdempotent;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureRole;
 use Illuminate\Foundation\Application;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => EnsureRole::class,
             'permission' => EnsurePermission::class,
+            'idempotent' => EnsureIdempotent::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -16,8 +16,9 @@ Route::prefix('api/v1')->middleware('api')->group(function () {
     });
 
     // Commandes client — checkout accessible aux invités (guest_phone)
+    // Idempotency-Key : un double envoi (réseau instable) ne crée pas deux commandes.
     Route::post('/orders/checkout', [OrderController::class, 'checkout'])
-        ->middleware('throttle:20,1');
+        ->middleware(['throttle:20,1', 'idempotent']);
 
     Route::middleware('auth:sanctum')->prefix('orders')->group(function () {
         Route::get('/', [OrderController::class, 'index']);

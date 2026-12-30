@@ -178,9 +178,9 @@ Référence : `Cahier_des_charges_Plechap (1).pdf` v1.1 (décembre 2026).
 | RF-SUP-05 | SUP | S | Signalement d’abus (boutique, article, utilisateur) depuis chaque écran concerné. | À analyser | | | |
 | RF-SUP-06 | SUP | C | Tutoriels courts (images ou vidéos légères) pour les commerçants et les livreurs. · Cahier des charges | À analyser | | | |
 | RF-MOB-01 | MOB | M | Base de code Dart partagée pour Android, iPhone et web, organisée en paquets réutilisables (monorepo). | À analyser | | | |
-| RF-MOB-02 | MOB | M | Fonctionnement hors connexion : base locale, file d’attente d’actions persistée, synchronisation avec reprise automatique. | À analyser | | | |
+| RF-MOB-02 | MOB | M | Fonctionnement hors connexion : base locale, file d’attente d’actions persistée, synchronisation avec reprise automatique. | En cours | file d attente + sync : frontend ; base idempotency_keys côté serveur pour rejouer sans doublon | tests/Feature/MobileConfigTest.php | côté app Flutter |
 | RF-MOB-03 | MOB | M | Mode économie de données : images à qualité réduite, animations et cartes allégées, préférence mémorisée. | À analyser | | | |
-| RF-MOB-04 | MOB | M | Contrôle de version au démarrage : invite de mise à jour, mise à jour obligatoire si la version est trop ancienne. | À analyser | | | |
+| RF-MOB-04 | MOB | M | Contrôle de version au démarrage : invite de mise à jour, mise à jour obligatoire si la version est trop ancienne. | Testé | GET /app/config (min/latest/force_update par plateforme) + middleware version_compare | tests/Feature/MobileConfigTest.php | invite/update imposée côté app |
 | RF-MOB-05 | MOB | M | Liens profonds (App Links Android, Universal Links iOS) : un lien de boutique, d’article ou de suivi ouvre l’application si elle est installée, sinon le site. | À analyser | | | |
 | RF-MOB-06 | MOB | M | Gestion guidée des permissions (localisation, caméra, notifications) avec écran d’explication avant la demande système. | À analyser | | | |
 | RF-MOB-07 | MOB | M | Capture et compression des images sur l’appareil, sans bloquer l’interface (isolate). | À analyser | | | |
@@ -189,4 +189,4 @@ Référence : `Cahier_des_charges_Plechap (1).pdf` v1.1 (décembre 2026).
 | RF-MOB-10 | MOB | M | Compatibilité : Android 6.0 (API 23) et plus, iOS 13 et plus, navigateurs récents. | À analyser | | | |
 | RF-MOB-11 | MOB | S | Accessibilité : thème clair et sombre, texte agrandi, contrastes AA, libellés pour lecteur d’écran (TalkBack, VoiceOver). | À analyser | | | |
 | RF-MOB-12 | MOB | S | Démarrage rapide : écran de lancement natif, chargement différé des modules lourds (cartes, graphiques). | À analyser | | | |
-| RF-MOB-13 | MOB | C | Configuration à distance (Remote Config) pour activer ou désactiver une fonctionnalité sans republier. | À analyser | | | |
+| RF-MOB-13 | MOB | C | Configuration à distance (Remote Config) pour activer ou désactiver une fonctionnalité sans republier. | Testé | GET /app/config?platform&version&lang → feature flags ciblés (rules platform/version/lang) | tests/Feature/MobileConfigTest.php | console admin des flags phase ADM |
