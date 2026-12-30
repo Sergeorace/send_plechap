@@ -379,7 +379,7 @@ class LandingPage extends StatelessWidget {
             borderRadius: BorderRadius.circular(24),
             child: Container(
               width: double.infinity,
-              constraints: const BoxConstraints(minHeight: 400),
+              height: MediaQuery.sizeOf(context).width < 720 ? 380 : 420,
               child: Stack(
                 children: [
                   Positioned.fill(
