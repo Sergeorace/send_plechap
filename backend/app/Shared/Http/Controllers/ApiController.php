@@ -12,9 +12,9 @@ use Illuminate\Http\JsonResponse;
  */
 abstract class ApiController extends Controller
 {
-    protected function ok(mixed $data = null, ?array $meta = null): JsonResponse
+    protected function ok(mixed $data = null, ?array $meta = null, int $status = 200): JsonResponse
     {
-        return ApiResponse::success($data, $meta);
+        return ApiResponse::success($data, $meta, $status);
     }
 
     protected function created(mixed $data): JsonResponse

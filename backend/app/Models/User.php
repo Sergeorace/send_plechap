@@ -31,7 +31,7 @@ class User extends Authenticatable
 
     protected $fillable = [
         'name', 'phone', 'email', 'password', 'pin_hash', 'status',
-        'preferred_locale', 'reliability_score',
+        'phone_verified_at', 'preferred_locale', 'reliability_score',
     ];
 
     protected $hidden = ['password', 'pin_hash', 'remember_token'];
