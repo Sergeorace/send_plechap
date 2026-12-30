@@ -632,7 +632,90 @@ class _HeroText extends StatelessWidget {
             height: 1.6,
           ),
         ),
+        const SizedBox(height: 22),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final t in const [
+              ('150+', 'boutiques'),
+              ('12 000+', 'clients'),
+              ('200+', 'livreurs'),
+            ])
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: t.$1,
+                        style: AppTypography.titleLarge(
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      TextSpan(
+                        text: ' ${t.$2}',
+                        style: const TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        const Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: [
+            _HeroInfoChip(icon: Icons.phone_android, label: 'T-Money'),
+            _HeroInfoChip(icon: Icons.account_balance_wallet, label: 'Flooz'),
+            _HeroInfoChip(icon: Icons.credit_card, label: 'Carte bancaire'),
+            _HeroInfoChip(
+              icon: Icons.payments_outlined,
+              label: 'À la livraison',
+            ),
+          ],
+        ),
       ],
+    );
+  }
+}
+
+class _HeroInfoChip extends StatelessWidget {
+  const _HeroInfoChip({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.white.withValues(alpha: 0.85),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: AppColors.primary),
+          const SizedBox(width: 5),
+          Text(label, style: const TextStyle(fontSize: 12)),
+        ],
+      ),
     );
   }
 }
