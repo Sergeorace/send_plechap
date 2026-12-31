@@ -21,3 +21,7 @@
 - [API](api/openapi.yaml) — spécification OpenAPI de l'API `/api/v1`
 - [Mapping frontend ↔ backend](frontend-backend-mapping.md) — correspondance écrans ↔ endpoints
 - [Suivi des exigences](requirements-tracking.md) — traçabilité du cahier des charges
+
+## Règles métier fondamentales
+
+- [Règles et garanties](business-rules.md) — les quatre règles obligatoires (rôle unique, boutique unique, aucun employé, livraison liée à une commande) avec leurs contraintes de schéma, contrôles et tests.
