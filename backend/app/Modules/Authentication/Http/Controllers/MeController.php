@@ -110,6 +110,22 @@ class MeController extends ApiController
         return $this->ok(['message' => 'PIN enregistré.']);
     }
 
+    /** POST /me/pin/verify — vérifie le PIN avant une opération sensible (CPT-10). */
+    public function verifyPin(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'pin' => ['required', 'string', 'regex:/^[0-9]{4,8}$/'],
+        ]);
+
+        $user = $request->user();
+
+        if (! $user->pin_hash || ! Hash::check($data['pin'], $user->pin_hash)) {
+            throw ValidationException::withMessages(['pin' => ['PIN incorrect.']]);
+        }
+
+        return $this->ok(['verified' => true]);
+    }
+
     /** POST /me/phone/change — change de numéro avec nouvelle vérification OTP. */
     public function requestPhoneChange(Request $request): JsonResponse
     {

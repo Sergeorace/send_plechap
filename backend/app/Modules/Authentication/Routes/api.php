@@ -33,6 +33,7 @@ Route::prefix('api/v1')->middleware('api')->group(function () {
         Route::post('/consents', [MeController::class, 'storeConsent']);
 
         Route::put('/pin', [MeController::class, 'setPin']);
+        Route::post('/pin/verify', [MeController::class, 'verifyPin']);
         Route::post('/phone/change', [MeController::class, 'requestPhoneChange']);
         Route::post('/phone/confirm', [MeController::class, 'confirmPhoneChange']);
     });

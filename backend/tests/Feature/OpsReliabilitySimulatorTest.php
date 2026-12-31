@@ -81,12 +81,25 @@ class OpsReliabilitySimulatorTest extends TestCase
         $delivery->update(['status' => Delivery::STATUS_IN_TRANSIT]);
         DB::table('deliveries')->where('id', $delivery->id)->update(['updated_at' => now()->subMinutes(45)]);
 
+        $gapOrder = $this->order($shop, $client);
+        Delivery::create([
+            'tracking_number' => 'TRK-OPS-CASH',
+            'order_id' => $gapOrder->id,
+            'shop_id' => $shop->id,
+            'client_id' => $client->id,
+            'status' => Delivery::STATUS_DELIVERED,
+            'cod_amount_xof' => 5000,
+            'collected_amount_xof' => 4000,
+        ]);
+
         Sanctum::actingAs($this->admin());
 
-        $this->getJson('/api/v1/admin/ops/alerts')
+        $response = $this->getJson('/api/v1/admin/ops/alerts')
             ->assertOk()
             ->assertJsonPath('data.metrics.late_deliveries', 1)
-            ->assertJsonPath('data.alerts.0.key', 'late_deliveries');
+            ->assertJsonPath('data.metrics.cash_gap_deliveries', 1);
+
+        $this->assertTrue(collect($response->json('data.alerts'))->contains(fn ($alert) => $alert['key'] === 'cash_gap'));
     }
 
     public function test_admin_reliability_score_for_a_customer(): void
