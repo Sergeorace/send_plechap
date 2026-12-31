@@ -1,38 +1,60 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:plechap_design_system/plechap_design_system.dart';
+
+import 'catalog_page.dart';
+import 'home_page.dart';
+import 'login_page.dart';
+import 'tracking_page.dart';
 
 void main() {
   runApp(const ProviderScope(child: PlechapApp()));
 }
-
-final GoRouter _router = GoRouter(
-  initialLocation: '/',
-  routes: [GoRoute(path: '/', builder: (context, state) => const HomePage())],
-);
 
 class PlechapApp extends StatelessWidget {
   const PlechapApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
+    return MaterialApp(
       title: 'Pléchap',
       theme: AppTheme.light,
-      routerConfig: _router,
+      home: const HomeShell(),
     );
   }
 }
 
-class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+class HomeShell extends StatefulWidget {
+  const HomeShell({super.key});
+
+  @override
+  State<HomeShell> createState() => _HomeShellState();
+}
+
+class _HomeShellState extends State<HomeShell> {
+  int _index = 0;
 
   @override
   Widget build(BuildContext context) {
+    final pages = <Widget>[
+      const HomePage(),
+      const CatalogPage(),
+      const TrackingPage(),
+      const LoginPage(),
+    ];
+
     return Scaffold(
-      appBar: AppBar(title: const Text('Pléchap')),
-      body: const Center(child: Text('Application Pléchap — client')),
+      body: IndexedStack(index: _index, children: pages),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: (index) => setState(() => _index = index),
+        destinations: const [
+          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Accueil'),
+          NavigationDestination(icon: Icon(Icons.search_outlined), label: 'Catalogue'),
+          NavigationDestination(icon: Icon(Icons.local_shipping_outlined), label: 'Suivi'),
+          NavigationDestination(icon: Icon(Icons.person_outline), label: 'Compte'),
+        ],
+      ),
     );
   }
 }
