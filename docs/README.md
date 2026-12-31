@@ -19,3 +19,5 @@
 
 - [Conventions de développement](conventions.md) — nommage, Git, workflow
 - [API](api/openapi.yaml) — spécification OpenAPI de l'API `/api/v1`
+- [Mapping frontend ↔ backend](frontend-backend-mapping.md) — correspondance écrans ↔ endpoints
+- [Suivi des exigences](requirements-tracking.md) — traçabilité du cahier des charges
