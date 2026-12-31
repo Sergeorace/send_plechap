@@ -9,6 +9,10 @@ Route::prefix('api/v1')->middleware('api')->group(function () {
     Route::get('/catalog/products/{product}', [PublicProductController::class, 'show']);
 
     // Espace commerçant — routes scopées à l'article (la boutique est résolue via product->shop)
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/catalog/products/{product}/report', [PublicProductController::class, 'report']);
+    });
+
     Route::middleware('auth:sanctum')->prefix('merchant')->group(function () {
         Route::get('/products/{product}', [MerchantProductController::class, 'show']);
         Route::patch('/products/{product}', [MerchantProductController::class, 'update']);

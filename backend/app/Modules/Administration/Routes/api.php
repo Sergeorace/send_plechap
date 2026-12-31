@@ -4,6 +4,7 @@ use App\Modules\Administration\Http\Controllers\AdminActorController;
 use App\Modules\Administration\Http\Controllers\AdminConfigController;
 use App\Modules\Administration\Http\Controllers\AdminContentController;
 use App\Modules\Administration\Http\Controllers\AdminOpsController;
+use App\Modules\Administration\Http\Controllers\AdminReportController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware('api')->group(function () {
@@ -20,6 +21,8 @@ Route::prefix('api/v1')->middleware('api')->group(function () {
         Route::post('/courier-documents/{document}/review', [AdminActorController::class, 'reviewCourierDocument']);
         Route::get('/audit-logs', [AdminActorController::class, 'auditLogs']);
         Route::get('/ops/alerts', [AdminOpsController::class, 'alerts']);
+        Route::get('/signalements', [AdminReportController::class, 'index']);
+        Route::post('/signalements/{report}/action', [AdminReportController::class, 'action']);
         Route::get('/subscriptions/stats', [AdminActorController::class, 'subscriptionStats']);
 
         // Contenu (ADM-02/04/06)

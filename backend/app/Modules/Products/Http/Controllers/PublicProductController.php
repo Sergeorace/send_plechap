@@ -5,6 +5,7 @@ namespace App\Modules\Products\Http\Controllers;
 use App\Modules\Products\Http\Resources\ProductResource;
 use App\Modules\Products\Models\Category;
 use App\Modules\Products\Models\Product;
+use App\Modules\Support\Models\Report;
 use App\Modules\Reviews\Models\Review;
 use App\Modules\Shops\Models\Shop;
 use App\Shared\Http\Controllers\ApiController;
@@ -103,6 +104,26 @@ class PublicProductController extends ApiController
         Product::whereIn('id', $products->pluck('id'))->increment('view_count');
 
         return $this->ok(ProductResource::collection($products));
+    }
+
+    /** POST /catalog/products/{product}/report — signalement d'un produit (ART-07). */
+    public function report(Request $request, Product $product): JsonResponse
+    {
+        $data = $request->validate([
+            'reason' => ['required', 'string', 'max:120'],
+            'description' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        Report::create([
+            'reporter_id' => $request->user()->id,
+            'target_type' => 'product',
+            'target_id' => $product->id,
+            'reason' => $data['reason'],
+            'description' => $data['description'] ?? null,
+            'status' => 'pending',
+        ]);
+
+        return $this->ok(['message' => 'Signalement enregistré.'], null, 201);
     }
 
     /** GET /catalog/products/{product} — fiche produit complète. */
