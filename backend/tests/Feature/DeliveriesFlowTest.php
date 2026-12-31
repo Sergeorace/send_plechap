@@ -11,6 +11,7 @@ use App\Modules\Deliveries\Models\Delivery;
 use App\Modules\Deliveries\Models\DeliveryOffer;
 use App\Modules\Deliveries\Models\GpsPosition;
 use App\Modules\Deliveries\Models\Incident;
+use App\Modules\Orders\Models\Order;
 use App\Modules\Products\Models\Category;
 use App\Modules\Shops\Models\Shop;
 use Database\Seeders\GeoSeeder;
@@ -29,6 +30,8 @@ class DeliveriesFlowTest extends TestCase
 
     private User $courierUser;
 
+    private User $customer;
+
     private User $otherMerchant;
 
     private Shop $shop;
@@ -46,6 +49,7 @@ class DeliveriesFlowTest extends TestCase
         $this->merchant = User::factory()->create();
         $this->otherMerchant = User::factory()->create();
         $this->courierUser = User::factory()->create();
+        $this->customer = User::factory()->create();
         $this->city = City::where('slug', 'lome')->firstOrFail();
         $hood = Neighborhood::where('city_id', $this->city->id)->firstOrFail();
 
@@ -83,9 +87,30 @@ class DeliveriesFlowTest extends TestCase
         ]);
     }
 
+    private function makeOrder(): Order
+    {
+        return Order::create([
+            'order_number' => 'PL-DLV-'.uniqid(),
+            'user_id' => $this->customer->id,
+            'shop_id' => $this->shop->id,
+            'status' => Order::STATUS_CONFIRMED,
+            'payment_status' => 'unpaid',
+            'payment_method' => 'cash_on_delivery',
+            'subtotal_xof' => 10000,
+            'delivery_fee_xof' => 1000,
+            'total_xof' => 11000,
+            'delivery_fee_payer' => 'customer',
+            'delivery_address_snapshot' => [
+                'landmark' => 'En face de la pharmacie',
+                'details' => 'Rue de la Paix',
+            ],
+        ]);
+    }
+
     private function merchantPayload(array $overrides = []): array
     {
         return array_merge([
+            'order_id' => $this->makeOrder()->id,
             'assignment_mode' => 'auto',
             'dropoff_address' => 'Rue de la Paix',
             'dropoff_landmark' => 'En face de la pharmacie',

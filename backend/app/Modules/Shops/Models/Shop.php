@@ -66,11 +66,6 @@ class Shop extends Model
         return $this->hasMany(Product::class);
     }
 
-    public function employees(): HasMany
-    {
-        return $this->hasMany(ShopEmployee::class);
-    }
-
     public function hours(): HasMany
     {
         return $this->hasMany(ShopHour::class);

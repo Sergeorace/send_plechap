@@ -9,7 +9,6 @@ use App\Modules\Notifications\Models\AppNotification;
 use App\Modules\Orders\Models\Cart;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Shops\Models\Shop;
-use App\Modules\Shops\Models\ShopEmployee;
 use App\Modules\Subscriptions\Models\Subscription;
 use App\Modules\Users\Models\AuditLog;
 use App\Modules\Users\Models\Consent;
@@ -38,7 +37,7 @@ class User extends Authenticatable
 
     public function roles(): BelongsToMany
     {
-        return $this->belongsToMany(Role::class, 'user_role')->withPivot('shop_id')->withTimestamps();
+        return $this->belongsToMany(Role::class, 'user_role')->withTimestamps();
     }
 
     public function hasRole(string $slug): bool
@@ -86,14 +85,9 @@ class User extends Authenticatable
         return $this->hasMany(Order::class);
     }
 
-    public function shops(): HasMany
+    public function shops(): HasOne
     {
-        return $this->hasMany(Shop::class, 'owner_id');
-    }
-
-    public function shopEmployments(): HasMany
-    {
-        return $this->hasMany(ShopEmployee::class);
+        return $this->hasOne(Shop::class, 'owner_id');
     }
 
     public function courier(): HasOne

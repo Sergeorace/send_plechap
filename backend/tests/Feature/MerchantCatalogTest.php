@@ -8,10 +8,10 @@ use App\Modules\Products\Models\Product;
 use App\Modules\Products\Models\ProductVariant;
 use App\Modules\Products\Models\StockMovement;
 use App\Modules\Shops\Models\Shop;
-use App\Modules\Shops\Models\ShopEmployee;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -65,15 +65,16 @@ class MerchantCatalogTest extends TestCase
         $this->assertDatabaseHas('shop_settings', ['shop_id' => $shop->id]);
     }
 
-    public function test_shop_slug_auto_generated_and_unique(): void
+    public function test_second_shop_is_rejected(): void
     {
         $this->createShopViaApi(['name' => 'Chez Awa']);
-        $this->createShopViaApi(['name' => 'Chez Awa']);
 
-        $slugs = Shop::orderBy('id')->pluck('slug')->all();
-        $this->assertSame(['chez-awa', 'chez-awa-2'], $slugs);
+        $response = $this->asMerchant()->postJson('/api/v1/merchant/shops', [
+            'name' => 'Deuxieme Boutique',
+        ])->assertStatus(409)->assertJsonPath('error.code', 'shop_already_exists');
+
+        $this->assertSame(1, Shop::where('owner_id', $this->merchant->id)->count());
     }
-
     public function test_list_only_my_shops(): void
     {
         $this->createShopViaApi();
@@ -175,41 +176,26 @@ class MerchantCatalogTest extends TestCase
         ])->assertOk()->assertJsonPath('data.price_xof', 12000);
     }
 
-    public function test_employee_without_publish_permission_cannot_publish(): void
+    public function test_non_owner_cannot_manage_shop_and_employee_endpoints_removed(): void
     {
         $shop = $this->createShopViaApi();
         $shop->update(['status' => Shop::STATUS_ACTIVE]);
 
-        $employee = User::factory()->create();
-        ShopEmployee::create([
-            'shop_id' => $shop->id,
-            'user_id' => $employee->id,
-            'permissions' => ['products.create', 'products.update'],
-            'status' => 'active',
-        ]);
+        $intruder = User::factory()->create();
+        Sanctum::actingAs($intruder);
 
-        Sanctum::actingAs($employee);
+        $this->getJson("/api/v1/merchant/shops/{$shop->id}")->assertForbidden();
+        $this->postJson("/api/v1/merchant/shops/{$shop->id}/products", [
+            'title' => 'Intrusion', 'price_xof' => 1000,
+        ])->assertForbidden();
+        $this->getJson("/api/v1/merchant/shops/{$shop->id}/employees")->assertNotFound();
+        $this->postJson("/api/v1/merchant/shops/{$shop->id}/employees", [
+            'phone' => '+22890000001',
+        ])->assertNotFound();
 
-        $created = $this->postJson("/api/v1/merchant/shops/{$shop->id}/products", [
-            'title' => 'Article employé',
-            'price_xof' => 5000,
-            'status' => 'draft',
-        ])->assertCreated();
-
-        $productId = $created->json('data.id');
-
-        // L'employé peut créer un brouillon mais pas publier ni supprimer.
-        $this->patchJson("/api/v1/merchant/products/{$productId}/status", ['status' => 'published'])
-            ->assertForbidden();
-
-        $this->deleteJson("/api/v1/merchant/products/{$productId}")
-            ->assertForbidden();
-
-        // ... mais peut modifier le brouillon.
-        $this->patchJson("/api/v1/merchant/products/{$productId}", ['price_xof' => 6000])
-            ->assertOk();
+        $this->assertFalse(Schema::hasTable('shop_employees'));
+        $this->assertSame(1, Shop::where('owner_id', $this->merchant->id)->count());
     }
-
     public function test_variants_stock_and_sold_out_transition(): void
     {
         $shop = $this->createShopViaApi();
@@ -343,24 +329,18 @@ class MerchantCatalogTest extends TestCase
             ->assertJsonPath('data.shop_url', fn ($url) => str_contains($url, '/boutique/ma-boutique'));
     }
 
-    public function test_employee_invitation_by_phone(): void
+    public function test_employee_management_is_absent(): void
     {
         $shop = $this->createShopViaApi();
-        $staffPhone = '+22897777777';
-        User::factory()->create(['phone' => $staffPhone]);
 
+        $this->asMerchant()->getJson("/api/v1/merchant/shops/{$shop->id}/employees")->assertNotFound();
         $this->asMerchant()->postJson("/api/v1/merchant/shops/{$shop->id}/employees", [
-            'phone' => $staffPhone,
-            'position' => 'employee',
-            'permissions' => ['products.create', 'orders.view'],
-        ])->assertCreated();
+            'phone' => '+22897777777',
+        ])->assertNotFound();
 
-        $this->assertDatabaseHas('shop_employees', [
-            'shop_id' => $shop->id,
-            'permissions' => json_encode(['products.create', 'orders.view']),
-        ]);
+        $this->assertFalse(Schema::hasTable('shop_employees'));
+        $this->assertSame(1, Shop::where('owner_id', $this->merchant->id)->count());
     }
-
     public function test_unauthenticated_requests_are_rejected(): void
     {
         $this->getJson('/api/v1/merchant/shops')->assertUnauthorized();

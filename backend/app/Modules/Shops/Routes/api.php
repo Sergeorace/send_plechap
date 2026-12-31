@@ -11,7 +11,7 @@ Route::prefix('api/v1')->middleware('api')->group(function () {
     // Alias SEO-friendly : /boutique/{slug}
     Route::get('/boutique/{slug}', [PublicShopController::class, 'show']);
 
-    // Espace commerçant (propriétaire, employé autorisé ou admin)
+    // Espace commerçant (propriétaire de la boutique ou administrateur)
     Route::middleware('auth:sanctum')->prefix('merchant')->group(function () {
         Route::get('/shops', [MerchantShopController::class, 'index']);
         Route::post('/shops', [MerchantShopController::class, 'store']);
@@ -24,9 +24,6 @@ Route::prefix('api/v1')->middleware('api')->group(function () {
             Route::put('/settings', [MerchantShopController::class, 'updateSettings']);
             Route::get('/dashboard', [MerchantShopController::class, 'dashboard']);
             Route::get('/share', [MerchantShopController::class, 'share']);
-            Route::get('/employees', [MerchantShopController::class, 'employees']);
-            Route::post('/employees', [MerchantShopController::class, 'storeEmployee']);
-            Route::delete('/employees/{employee}', [MerchantShopController::class, 'destroyEmployee']);
 
             Route::get('/products', [MerchantProductController::class, 'index']);
             Route::post('/products', [MerchantProductController::class, 'store']);

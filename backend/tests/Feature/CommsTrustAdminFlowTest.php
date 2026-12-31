@@ -318,7 +318,8 @@ class CommsTrustAdminFlowTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['action' => 'user.suspended']);
 
         // Boutique : validation / suspension.
-        $pending = Shop::create(['owner_id' => $this->merchant->id, 'name' => 'En attente', 'slug' => 'en-attente', 'status' => 'pending']);
+        $pendingOwner = User::factory()->create();
+        $pending = Shop::create(['owner_id' => $pendingOwner->id, 'name' => 'En attente', 'slug' => 'en-attente-'.uniqid(), 'status' => 'pending']);
         $this->getJson('/api/v1/admin/shops?status=pending')->assertOk()->assertJsonCount(1, 'data.data');
         $this->postJson("/api/v1/admin/shops/{$pending->id}/status", ['status' => 'active'])->assertOk();
 

@@ -56,9 +56,9 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->foreignId('role_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('shop_id')->nullable(); // employé rattaché à une boutique
             $table->timestamps();
-            $table->unique(['user_id', 'role_id', 'shop_id']);
+            // Un utilisateur possède exactement un rôle (règle métier CPT).
+            $table->unique('user_id');
         });
 
         Schema::create('otp_codes', function (Blueprint $table) {

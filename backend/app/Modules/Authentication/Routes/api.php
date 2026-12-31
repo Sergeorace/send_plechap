@@ -25,7 +25,6 @@ Route::prefix('api/v1')->middleware('api')->group(function () {
         Route::delete('/', [MeController::class, 'destroy']);
 
         Route::get('/roles', [MeController::class, 'roles']);
-        Route::post('/roles/{role}', [MeController::class, 'switchRole']);
 
         Route::get('/devices', [MeController::class, 'devices']);
         Route::delete('/devices/{device}', [MeController::class, 'revokeDevice']);

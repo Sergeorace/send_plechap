@@ -68,41 +68,7 @@ class DeliveryService
         ]);
     }
 
-    /** Livraison simple sans commande boutique (LIV-01). */
-    public function createSimple(array $data, int $shopId): Delivery
-    {
-        return Delivery::create([
-            'tracking_number' => $this->trackingNumber(),
-            'short_code' => $this->shortCode(),
-            'shop_id' => $shopId,
-            'client_id' => $data['client_id'] ?? null,
-            'type' => 'simple',
-            'status' => Delivery::STATUS_PENDING,
-            'assignment_mode' => $data['assignment_mode'] ?? 'auto',
-            'pickup_address' => $data['pickup_address'] ?? null,
-            'pickup_landmark' => $data['pickup_landmark'] ?? null,
-            'pickup_latitude' => $data['pickup_latitude'] ?? null,
-            'pickup_longitude' => $data['pickup_longitude'] ?? null,
-            'dropoff_address' => $data['dropoff_address'] ?? null,
-            'dropoff_landmark' => $data['dropoff_landmark'] ?? null,
-            'dropoff_details' => $data['dropoff_details'] ?? null,
-            'dropoff_latitude' => $data['dropoff_latitude'] ?? null,
-            'dropoff_longitude' => $data['dropoff_longitude'] ?? null,
-            'dropoff_place_code' => $data['dropoff_place_code'] ?? null,
-            'delivery_slot' => $data['delivery_slot'] ?? null,
-            'delivery_method' => $data['delivery_method'] ?? 'standard',
-            'fee_xof' => $data['fee_xof'] ?? 0,
-            'fee_payer' => $data['fee_payer'] ?? 'customer',
-            'cod_method' => $data['cod_method'] ?? null,
-            'cod_amount_xof' => $data['cod_amount_xof'] ?? null,
-            'instructions' => $data['instructions'] ?? null,
-            'recipient_name' => $data['recipient_name'] ?? null,
-            'recipient_phone' => $data['recipient_phone'] ?? null,
-            'scheduled_at' => $data['scheduled_at'] ?? null,
-        ]);
-    }
-
-    /**
+        /**
      * Transition de statut avec historique + synchro commande + diffusion.
      *
      * @throws ValidationException

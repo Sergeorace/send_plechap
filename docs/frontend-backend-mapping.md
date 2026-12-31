@@ -113,8 +113,8 @@ Flutter (monorepo `frontend/`) et les endpoints Laravel (`backend/`, préfixe
 | Commandes reçues | `GET /merchant/shops/{shop}/orders` · `GET /merchant/orders/{order}` |
 | Confirmer / rejeter / changer statut | `POST /merchant/orders/{order}/confirm` · `POST /merchant/orders/{order}/reject` · `POST /merchant/orders/{order}/status` |
 | Commande manuelle | `POST /merchant/shops/{shop}/orders/manual` |
-| Livraisons boutique | `GET /merchant/shops/{shop}/deliveries` · `POST /merchant/shops/{shop}/deliveries` (course simple) · `GET /merchant/deliveries/{delivery}` · `POST /merchant/deliveries/{delivery}/assign` · `POST /merchant/deliveries/{delivery}/cancel` · `GET /merchant/deliveries/{delivery}/label` |
-| Employés | `GET/POST /merchant/shops/{shop}/employees` · `DELETE /merchant/shops/{shop}/employees/{employee}` |
+| Livraisons boutique | `GET /merchant/shops/{shop}/deliveries` · `POST /merchant/shops/{shop}/deliveries` (depuis un `order_id` existant et confirmé) · `GET /merchant/deliveries/{delivery}` · `POST /merchant/deliveries/{delivery}/assign` · `POST /merchant/deliveries/{delivery}/cancel` · `GET /merchant/deliveries/{delivery}/label` |
+| Employés | *Non conforme au cahier des charges* : aucun modèle, table ni endpoint d’employés de boutique. Le propriétaire gère sa boutique. |
 | Rapports & export | `GET /merchant/shops/{shop}/reports?from=&to=` · `GET /merchant/shops/{shop}/reports/orders.csv` |
 
 ## Espace livreur (LVR)

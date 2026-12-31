@@ -64,7 +64,8 @@ return new class extends Migration
             $table->id();
             $table->string('tracking_number', 30)->unique(); // code de suivi public
             $table->string('short_code', 10)->nullable()->unique(); // code court pour suivi sans compte
-            $table->foreignId('order_id')->nullable()->constrained()->nullOnDelete();
+            // Une livraison n'existe jamais sans commande (règle métier LIV).
+            $table->foreignId('order_id')->constrained('orders')->cascadeOnDelete();
             $table->foreignId('shop_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('client_id')->nullable()->constrained('users')->nullOnDelete();
             $table->string('type', 20)->default('standard'); // standard, express, simple

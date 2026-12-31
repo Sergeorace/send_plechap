@@ -2,7 +2,7 @@
 
 Référence : `Cahier_des_charges_Plechap (1).pdf` v1.1 (décembre 2026).
 
-- **182 exigences fonctionnelles** : 77 Must, 80 Should, 25 Could.
+- Le PDF source n’étant pas lisible dans cet environnement (lecture PDF non supportée), ce suivi est tenu à partir du cahier des charges v1.1 et des règles métier obligatoires. : 77 Must, 80 Should, 25 Could.
 - Statuts : `À analyser` · `En cours` · `Implémenté` · `Testé` · `Validé` · `Bloqué`.
 - Une exigence n'est marquée `Implémenté` que lorsque le code existe ; `Testé` uniquement avec des tests verts ; `Validé` après recette.
 
@@ -22,11 +22,11 @@ Référence : `Cahier_des_charges_Plechap (1).pdf` v1.1 (décembre 2026).
 | RF-VIT-12 | VIT | M | Performance web : images WebP redimensionnées, chargement différé, composants Flutter différés (deferred), mode économie de données. | À analyser | | | |
 | RF-VIT-13 | VIT | C | Installation du site comme application web progressive (PWA). · Cahier des charges | À analyser | | | |
 | RF-CPT-01 | CPT | M | Inscription et connexion par numéro de téléphone avec code OTP reçu par SMS ; e-mail facultatif. | Testé | backend/app/Modules/Authentication (OtpService, AuthController) | tests/Feature/AuthTest.php | |
-| RF-CPT-02 | CPT | M | Rôles : client, commerçant, employé de boutique, livreur, gestionnaire de point relais, administrateur ; un même utilisateur peut être client et commerçant (bascule de rôle dans l’application). | Implémenté | Roles/Permissions + EnsureRole/EnsurePermission + seeders |  | |
+| RF-CPT-02 | CPT | M | Un utilisateur possède un et un seul rôle (client, commerçant, livreur ou administrateur) ; aucun cumul ni bascule de rôle. | Testé | `User::roles()` (unique `user_id`), `MerchantShopController::store` (409 `role_conflict`), seeders à 4 rôles | `tests/Feature/FundamentalRulesTest.php` | Règle 3.1 |
 | RF-CPT-03 | CPT | M | Commande en tant qu’invité : vérification du téléphone par OTP, compte créé et rattaché au numéro. | Testé | AuthController::verifyOtp | tests/Feature/AuthTest.php | |
 | RF-CPT-04 | CPT | M | Dossier livreur : pièce d’identité, photo du visage, permis ou justificatif de moto, plaque, téléphone ; activation après validation par l’administrateur. | À analyser | | | |
 | RF-CPT-05 | CPT | S | Dossier commerçant : identité et justificatif d’activité facultatif ; la boutique est publiée après validation. | À analyser | | | |
-| RF-CPT-06 | CPT | S | Employés de boutique avec droits limités (publier des articles, préparer les commandes, sans accès aux finances). | À analyser | | | |
+| RF-CPT-06 | CPT | S | Aucun employé de boutique : le propriétaire gère directement sa boutique. Aucune table ni relation employés. | Testé | suppression de `shop_employees`/`ShopEmployee`, `ShopAccess` (propriétaire/admin) | `tests/Feature/FundamentalRulesTest.php`, `tests/Feature/MerchantCatalogTest.php` | Règle 3.3 |
 | RF-CPT-07 | CPT | M | Profil, liste des appareils connectés, déconnexion à distance, suppression du compte. | Testé | MeController (devices, consents, destroy) | tests/Feature/AuthTest.php | |
 | RF-CPT-08 | CPT | M | Recueil et historique des consentements : géolocalisation, pièces d’identité, photos, affichage public du livreur. | Testé | consents + endpoints | tests/Feature/AuthTest.php | |
 | RF-CPT-09 | CPT | M | Sessions sécurisées : jeton d’accès de courte durée, jeton de renouvellement rotatif, stockage chiffré sur l’appareil (Keychain / Keystore). | Testé | TokenService (access 15 min + refresh rotatif) | tests/Feature/AuthTest.php | |
@@ -38,7 +38,7 @@ Référence : `Cahier_des_charges_Plechap (1).pdf` v1.1 (décembre 2026).
 | RF-BOU-04 | BOU | S | Paramètres : moyens de paiement acceptés, frais de livraison payés par le commerçant, le client ou partagés, seuil de livraison offerte, politique de retour, zones desservies. | Testé | MerchantShopController::updateSettings | tests/Feature/MerchantCatalogTest.php |  |
 | RF-BOU-05 | BOU | M | Partage : lien et QR code de la boutique et de chaque article, message WhatsApp préformaté (partage natif Flutter). | Implémenté | MerchantShopController::share (liens boutique/produits + texte WhatsApp ; QR côté client) | tests/Feature/MerchantCatalogTest.php |  |
 | RF-BOU-06 | BOU | C | Personnalisation : thème de couleurs, message d’accueil, liens vers les réseaux sociaux. | Implémenté | champs theme/social_links/welcome_message dans Shop + update | tests/Feature/MerchantCatalogTest.php |  |
-| RF-BOU-07 | BOU | C | Plusieurs boutiques pour un même commerçant. | Testé | POST /merchant/shops illimité par propriétaire | tests/Feature/MerchantCatalogTest.php |  |
+| RF-BOU-07 | BOU | C | Un commerçant possède au maximum une boutique (contrainte unique `shops.owner_id`). | Testé | unique `shops.owner_id`, `MerchantShopController::store` (409 `shop_already_exists`) | `tests/Feature/FundamentalRulesTest.php` | Règle 3.2 |
 | RF-BOU-08 | BOU | C | Statistiques : visites, articles les plus vus, taux de conversion. | En cours | compteurs visit_count/view_count/sold_count en place ; endpoint statistiques à ajouter | tests/Feature/PublicCatalogTest.php |  |
 | RF-BOU-09 | BOU | S | Invitation de livreurs privés du commerçant par lien ou numéro de téléphone. · Cahier des charges | À analyser |  |  |  |
 | RF-ART-01 | ART | M | Création d’un article : titre, description, catégorie, prix, photos (jusqu’à 8), taille du colis (petit, moyen, volumineux, fragile), état (neuf ou occasion). | Testé | MerchantProductController::store (photos ≤8, variantes, étiquettes, lot) | tests/Feature/MerchantCatalogTest.php |  |

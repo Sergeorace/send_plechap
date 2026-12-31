@@ -37,9 +37,7 @@ class RolesAndPermissionsSeeder extends Seeder
         $roles = [
             ['name' => 'Client', 'slug' => 'client', 'audience' => 'client'],
             ['name' => 'Commerçant', 'slug' => 'merchant', 'audience' => 'merchant'],
-            ['name' => 'Employé de boutique', 'slug' => 'shop_employee', 'audience' => 'merchant'],
             ['name' => 'Livreur', 'slug' => 'courier', 'audience' => 'courier'],
-            ['name' => 'Gestionnaire de point relais', 'slug' => 'relay_manager', 'audience' => 'relay'],
             ['name' => 'Administrateur', 'slug' => 'admin', 'audience' => 'admin'],
         ];
 
@@ -58,13 +56,6 @@ class RolesAndPermissionsSeeder extends Seeder
             'products.import', 'products.bulk_edit',
             'orders.view', 'orders.manage', 'orders.manual_create',
             'finances.view', 'finances.withdraw',
-        ])->pluck('id'));
-
-        // Employé : catalogue et préparation, PAS les finances (RF-CPT-06).
-        $employee = Role::where('slug', 'shop_employee')->firstOrFail();
-        $employee->permissions()->sync(Permission::whereIn('key', [
-            'products.create', 'products.update', 'products.publish',
-            'orders.view', 'orders.manage',
         ])->pluck('id'));
 
         // Livreur : ses courses et son portefeuille.

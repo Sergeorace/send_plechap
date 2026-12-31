@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Modules\Addresses\Models\City;
 use App\Modules\Addresses\Models\Neighborhood;
 use App\Modules\Deliveries\Models\Delivery;
+use App\Modules\Orders\Models\Order;
 use App\Modules\Products\Models\Category;
 use App\Modules\Products\Models\Product;
 use App\Modules\Shops\Models\Shop;
@@ -22,6 +23,8 @@ class PublicCatalogTest extends TestCase
 
     private Category $category;
 
+    private User $owner;
+
     protected function setUp(): void
     {
         parent::setUp();
@@ -29,6 +32,7 @@ class PublicCatalogTest extends TestCase
         $this->seed(GeoSeeder::class);
 
         $owner = User::factory()->create();
+        $this->owner = $owner;
         $city = City::where('slug', 'lome')->firstOrFail();
         $hood = Neighborhood::where('city_id', $city->id)->firstOrFail();
 
@@ -146,9 +150,24 @@ class PublicCatalogTest extends TestCase
 
     public function test_tracking_by_short_code_without_account(): void
     {
+        $order = Order::create([
+            'order_number' => 'PL-TEST-TRACK',
+            'user_id' => $this->owner->id,
+            'shop_id' => $this->shop->id,
+            'status' => Order::STATUS_CONFIRMED,
+            'payment_status' => 'unpaid',
+            'payment_method' => 'cash_on_delivery',
+            'subtotal_xof' => 15000,
+            'delivery_fee_xof' => 0,
+            'total_xof' => 15000,
+            'delivery_fee_payer' => 'customer',
+            'delivery_address_snapshot' => [],
+        ]);
+
         $delivery = Delivery::create([
             'tracking_number' => 'TRK-2026-000001',
             'short_code' => 'A1B2C3',
+            'order_id' => $order->id,
             'shop_id' => $this->shop->id,
             'status' => Delivery::STATUS_IN_TRANSIT,
             'type' => 'standard',

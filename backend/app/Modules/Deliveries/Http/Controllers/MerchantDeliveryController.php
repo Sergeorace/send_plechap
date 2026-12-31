@@ -6,6 +6,7 @@ use App\Modules\Couriers\Models\Courier;
 use App\Modules\Deliveries\Models\Delivery;
 use App\Modules\Deliveries\Services\AttributionService;
 use App\Modules\Deliveries\Services\DeliveryService;
+use App\Modules\Orders\Models\Order;
 use App\Modules\Shops\Models\Shop;
 use App\Modules\Shops\Support\ShopAccess;
 use App\Shared\Http\Controllers\ApiController;
@@ -79,7 +80,7 @@ class MerchantDeliveryController extends ApiController
         ShopAccess::authorize($request->user(), $shop, 'orders.manage');
 
         $data = $request->validate([
-            'client_id' => ['nullable', 'integer', 'exists:users,id'],
+            'order_id' => ['required', 'integer', 'exists:orders,id'],
             'assignment_mode' => ['sometimes', Rule::in(['auto', 'manual', 'private', 'partner'])],
             'pickup_address' => ['nullable', 'string', 'max:255'],
             'pickup_landmark' => ['nullable', 'string', 'max:150'],
@@ -103,7 +104,17 @@ class MerchantDeliveryController extends ApiController
             'courier_id' => ['nullable', 'integer', 'exists:couriers,id'],
         ]);
 
-        $delivery = $this->deliveries->createSimple($data + ['client_id' => $data['client_id'] ?? null], $shop->id);
+        $order = Order::where('shop_id', $shop->id)->findOrFail($data['order_id']);
+
+        if ($order->delivery_id) {
+            return $this->error('delivery_already_exists', 'Cette commande a déjà une livraison associée.', 409);
+        }
+
+        if ($order->status !== Order::STATUS_CONFIRMED) {
+            return $this->error('order_not_confirmed', 'La commande doit être confirmée avant d’être livrée.', 422);
+        }
+
+        $delivery = $this->deliveries->createForOrder($order);
 
         // Attribution : manuelle si courier_id fourni, automatique sinon.
         if (! empty($data['courier_id'])) {
@@ -164,6 +175,7 @@ class MerchantDeliveryController extends ApiController
     {
         return array_merge([
             'id' => $d->id,
+            'order_id' => $d->order_id,
             'tracking_number' => $d->tracking_number,
             'short_code' => $d->short_code,
             'status' => $d->status,

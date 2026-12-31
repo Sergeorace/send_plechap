@@ -7,7 +7,6 @@ use App\Modules\Authentication\Http\Resources\UserResource;
 use App\Modules\Authentication\Services\OtpService;
 use App\Modules\Users\Models\Consent;
 use App\Modules\Users\Models\Device;
-use App\Modules\Users\Models\Role;
 use App\Shared\Http\Controllers\ApiController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -45,28 +44,10 @@ class MeController extends ApiController
     {
         return $this->ok($request->user()->roles->map(fn ($r) => [
             'id' => $r->id, 'name' => $r->name, 'slug' => $r->slug, 'audience' => $r->audience,
-            'shop_id' => $r->pivot->shop_id,
         ]));
     }
 
-    /** POST /me/roles/{role} — active un rôle (bascule, RF-CPT-02). */
-    public function switchRole(Request $request, Role $role): JsonResponse
-    {
-        $user = $request->user();
-
-        $membership = $user->roles()->where('roles.id', $role->id)->first();
-        if (! $membership) {
-            return $this->error('role_not_held', 'Vous ne possédez pas ce rôle.', 403);
-        }
-
-        // La bascule est côté client (token d'accès) ; le serveur enregistre
-        // le rôle actif dans la session via un claim custom si besoin.
-        session(['active_role' => $role->slug]);
-
-        return $this->ok(['active_role' => $role->slug]);
-    }
-
-    /** GET /me/devices — appareils connectés. */
+        /** GET /me/devices — appareils connectés. */
     public function devices(Request $request): JsonResponse
     {
         return $this->ok($request->user()->devices()->latest('last_seen_at')->get());

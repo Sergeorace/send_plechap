@@ -17,6 +17,8 @@ return new class extends Migration
         Schema::create('shops', function (Blueprint $table) {
             $table->id();
             $table->foreignId('owner_id')->constrained('users')->cascadeOnDelete();
+            // Un commerçant possède au maximum une boutique (règle métier BOU).
+            $table->unique('owner_id');
             $table->foreignId('category_id')->nullable(); // FK ajoutée après categories
             $table->string('name');
             $table->string('slug')->unique();
@@ -44,18 +46,7 @@ return new class extends Migration
             $table->index(['status', 'slug']);
         });
 
-        Schema::create('shop_employees', function (Blueprint $table) {
-            $table->id();
-            $table->foreignId('shop_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->string('position', 60)->default('employee'); // manager, employee
-            $table->json('permissions')->nullable(); // droits granulaires (publish, prepare_orders…)
-            $table->string('status', 20)->default('active'); // invited, active, suspended
-            $table->timestamps();
-            $table->unique(['shop_id', 'user_id']);
-        });
-
-        Schema::create('shop_hours', function (Blueprint $table) {
+Schema::create('shop_hours', function (Blueprint $table) {
             $table->id();
             $table->foreignId('shop_id')->constrained()->cascadeOnDelete();
             $table->unsignedTinyInteger('day_of_week'); // 0 = dimanche … 6 = samedi
@@ -106,7 +97,6 @@ return new class extends Migration
         Schema::dropIfExists('relay_points');
         Schema::dropIfExists('shop_settings');
         Schema::dropIfExists('shop_hours');
-        Schema::dropIfExists('shop_employees');
         Schema::dropIfExists('shops');
     }
 };

@@ -206,6 +206,23 @@ class PaymentsFlowTest extends TestCase
         $this->assertSame(Payment::STATUS_REFUNDED, $payment->fresh()->status);
     }
 
+    private function makeOrder(string $number, int $total): Order
+    {
+        return Order::create([
+            'order_number' => $number,
+            'user_id' => $this->customer->id,
+            'shop_id' => $this->shop->id,
+            'status' => Order::STATUS_CONFIRMED,
+            'payment_status' => 'unpaid',
+            'payment_method' => 'cash_on_delivery',
+            'subtotal_xof' => $total,
+            'delivery_fee_xof' => 0,
+            'total_xof' => $total,
+            'delivery_fee_payer' => 'customer',
+            'delivery_address_snapshot' => [],
+        ]);
+    }
+
     public function test_cod_collection_and_cashbox(): void
     {
         $courierUser = User::factory()->create();
@@ -216,6 +233,7 @@ class PaymentsFlowTest extends TestCase
         // Livraison simple COD.
         $delivery = Delivery::create([
             'tracking_number' => 'TRK-TEST-1', 'short_code' => 'COD123',
+            'order_id' => $this->makeOrder('PL-TEST-COD-1', 15000)->id,
             'shop_id' => $this->shop->id, 'client_id' => $this->customer->id,
             'status' => Delivery::STATUS_IN_TRANSIT, 'courier_id' => $courier->id,
             'cod_method' => 'cash', 'cod_amount_xof' => 15000,
@@ -234,7 +252,8 @@ class PaymentsFlowTest extends TestCase
 
         // Écart → incident payment_refused créé.
         $delivery2 = Delivery::create([
-            'tracking_number' => 'TRK-TEST-2', 'status' => Delivery::STATUS_IN_TRANSIT,
+            'tracking_number' => 'TRK-TEST-2', 'order_id' => $this->makeOrder('PL-TEST-COD-2', 10000)->id,
+            'status' => Delivery::STATUS_IN_TRANSIT,
             'courier_id' => $courier->id, 'shop_id' => $this->shop->id,
             'cod_method' => 'cash', 'cod_amount_xof' => 10000,
         ]);

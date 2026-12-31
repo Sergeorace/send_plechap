@@ -7,7 +7,6 @@ use App\Modules\Orders\Models\Order;
 use App\Modules\Reviews\Models\Review;
 use App\Modules\Shops\Http\Resources\ShopResource;
 use App\Modules\Shops\Models\Shop;
-use App\Modules\Shops\Models\ShopEmployee;
 use App\Modules\Shops\Models\ShopHour;
 use App\Modules\Shops\Models\ShopSetting;
 use App\Modules\Shops\Support\ShopAccess;
@@ -24,18 +23,10 @@ use Illuminate\Validation\Rule;
  */
 class MerchantShopController extends ApiController
 {
-    /** GET /merchant/shops — boutiques dont l'utilisateur est propriétaire ou employé. */
+    /** GET /merchant/shops — boutique propriétaire de l'utilisateur. */
     public function index(Request $request): JsonResponse
     {
-        $user = $request->user();
-
-        $employeeShopIds = ShopEmployee::where('user_id', $user->id)
-            ->where('status', 'active')
-            ->pluck('shop_id');
-
-        $shops = Shop::where(fn ($q) => $q
-            ->where('owner_id', $user->id)
-            ->orWhereIn('id', $employeeShopIds))
+        $shops = Shop::where('owner_id', $request->user()->id)
             ->withCount('products')
             ->with(['pickupCity', 'pickupNeighborhood'])
             ->latest()
@@ -68,6 +59,16 @@ class MerchantShopController extends ApiController
         ]);
 
         $user = $request->user();
+
+        $existing = Shop::where('owner_id', $user->id)->first();
+        if ($existing) {
+            return $this->error('shop_already_exists', 'Vous possédez déjà une boutique. Un commerçant ne peut en posséder qu’une.', 409);
+        }
+
+        $currentRole = $user->roles()->first();
+        if ($currentRole && $currentRole->slug !== 'merchant') {
+            return $this->error('role_conflict', 'Ce compte a déjà un rôle. Utilisez un compte dédié pour devenir commerçant.', 409);
+        }
 
         $shop = DB::transaction(function () use ($data, $user) {
             $slug = $data['slug'] ?? $this->uniqueSlug($data['name']);
@@ -105,9 +106,10 @@ class MerchantShopController extends ApiController
         });
 
         // Le propriétaire reçoit le rôle commerçant s'il ne l'a pas.
+        // Un second rôle est jamais attribué (règle métier CPT).
         $merchantRole = Role::where('slug', 'merchant')->first();
-        if ($merchantRole && ! $user->hasRole('merchant') && ! $user->hasRole('shop_employee')) {
-            $user->roles()->syncWithoutDetaching([$merchantRole->id]);
+        if ($merchantRole && ! $user->hasRole('merchant')) {
+            $user->roles()->sync([$merchantRole->id]);
         }
 
         return $this->created(new ShopResource($shop->load(['pickupCity', 'pickupNeighborhood'])));
@@ -118,13 +120,12 @@ class MerchantShopController extends ApiController
     {
         ShopAccess::authorize($request->user(), $shop);
 
-        $shop->load(['pickupCity', 'pickupNeighborhood', 'hours', 'settings', 'category', 'employees.user:id,name,phone']);
+$shop->load(['pickupCity', 'pickupNeighborhood', 'hours', 'settings', 'category']);
 
         return $this->ok([
             'shop' => new ShopResource($shop),
             'hours' => $shop->hours,
             'settings' => $shop->settings,
-            'employees' => $shop->employees,
         ]);
     }
 
@@ -283,62 +284,6 @@ class MerchantShopController extends ApiController
         ]);
     }
 
-    /** GET /merchant/shops/{shop}/employees — liste des employés. */
-    public function employees(Request $request, Shop $shop): JsonResponse
-    {
-        ShopAccess::authorize($request->user(), $shop);
-
-        return $this->ok($shop->employees()->with('user:id,name,phone')->get());
-    }
-
-    /** POST /merchant/shops/{shop}/employees — invitation par téléphone (RF-BOU-09 / CPT-06). */
-    public function storeEmployee(Request $request, Shop $shop): JsonResponse
-    {
-        ShopAccess::authorize($request->user(), $shop);
-
-        $data = $request->validate([
-            'phone' => ['required', 'string', 'max:20'],
-            'position' => ['sometimes', Rule::in(['manager', 'employee'])],
-            'permissions' => ['sometimes', 'array'],
-            'permissions.*' => [Rule::in([
-                'products.create', 'products.update', 'products.publish',
-                'orders.view', 'orders.manage',
-            ])], // jamais finances.* (RF-CPT-06)
-        ]);
-
-        $user = User::where('phone', $data['phone'])->firstOrFail();
-
-        $employee = ShopEmployee::updateOrCreate(
-            ['shop_id' => $shop->id, 'user_id' => $user->id],
-            [
-                'position' => $data['position'] ?? 'employee',
-                'permissions' => $data['permissions'] ?? [
-                    'products.create', 'products.update', 'products.publish',
-                    'orders.view', 'orders.manage',
-                ],
-                'status' => 'active',
-            ]
-        );
-
-        $employeeRole = Role::where('slug', 'shop_employee')->first();
-        if ($employeeRole) {
-            $user->roles()->syncWithoutDetaching([$employeeRole->id]);
-        }
-
-        return $this->created($employee->load('user:id,name,phone')->toArray());
-    }
-
-    /** DELETE /merchant/shops/{shop}/employees/{employee} — retrait d'un employé. */
-    public function destroyEmployee(Request $request, Shop $shop, ShopEmployee $employee): JsonResponse
-    {
-        ShopAccess::authorize($request->user(), $shop);
-        abort_unless($employee->shop_id === $shop->id, 404);
-
-        $employee->delete();
-
-        return $this->ok(['deleted' => true]);
-    }
-
     private function uniqueSlug(string $name): string
     {
         $base = Str::slug($name) ?: 'boutique';
@@ -352,3 +297,4 @@ class MerchantShopController extends ApiController
         return $slug;
     }
 }
+

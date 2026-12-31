@@ -24,6 +24,8 @@ class OrdersFlowTest extends TestCase
 
     private User $merchant;
 
+    private User $merchantB;
+
     private Shop $shopA;
 
     private Shop $shopB;
@@ -44,12 +46,13 @@ class OrdersFlowTest extends TestCase
 
         $this->customer = User::factory()->create();
         $this->merchant = User::factory()->create();
+        $this->merchantB = User::factory()->create();
         $this->category = Category::create(['name' => 'Mode', 'slug' => 'mode', 'is_active' => true]);
         $this->city = City::where('slug', 'lome')->firstOrFail();
         $this->hood = Neighborhood::where('city_id', $this->city->id)->firstOrFail();
 
         $this->shopA = $this->makeShop(' Boutique A ', 'boutique-a');
-        $this->shopB = $this->makeShop('Boutique B', 'boutique-b');
+        $this->shopB = $this->makeShop('Boutique B', 'boutique-b', $this->merchantB);
 
         // Adresse complète et confirmée (centre-ville de Lomé).
         $this->address = Address::create([
@@ -65,10 +68,10 @@ class OrdersFlowTest extends TestCase
         ]);
     }
 
-    private function makeShop(string $name, string $slug): Shop
+    private function makeShop(string $name, string $slug, ?User $owner = null): Shop
     {
         return Shop::create([
-            'owner_id' => $this->merchant->id,
+            'owner_id' => $owner?->id ?? $this->merchant->id,
             'name' => trim($name),
             'slug' => $slug,
             'status' => Shop::STATUS_ACTIVE,

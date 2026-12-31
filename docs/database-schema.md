@@ -10,7 +10,7 @@ Montants : entiers en **FCFA (XOF)**, colonnes `*_xof`. Coordonnées : `latitude
 | Table | Contenu |
 |---|---|
 | `users` | Téléphone (auth OTP), email facultatif, `pin_hash`, `status`, `reliability_score`, soft delete |
-| `roles` / `permissions` / `role_permission` / `user_role` | Rôles multiples (`client`, `merchant`, `shop_employee`, `courier`, `relay_manager`, `admin`), permissions granulaires, pivot `shop_id` pour employés |
+| `roles` / `permissions` / `role_permission` / `user_role` | Un seul rôle par utilisateur (`client`, `merchant`, `courier`, `admin`), permissions granulaires, `user_role.user_id` unique |
 | `otp_codes` | Codes OTP hachés, expiration, tentatives max, `purpose` (login/register/phone_change/pin_reset) |
 | `devices` | Appareils, jetons FCM, version app, dernière vue |
 | `consents` | Consentements historisés (localisation, pièces, photos, affichage public) |
@@ -19,7 +19,7 @@ Montants : entiers en **FCFA (XOF)**, colonnes `*_xof`. Coordonnées : `latitude
 
 ## Boutiques (BOU)
 
-`shops` (slug unique, statuts pending/active/suspended/temporarily_closed, badge vérifié, horaires json, soft delete) · `shop_employees` (permissions json par employé) · `shop_hours` · `shop_settings` (paiements acceptés, payeur frais de livraison, seuil livraison offerte, politique retour, zones, livreurs privés) · `relay_points` (capacité, horaires, commission, gestionnaire).
+`shops` (slug unique, `owner_id` UNIQUE : un commerçant = une boutique, statuts pending/active/suspended/temporarily_closed, badge vérifié, horaires json, soft delete) · `shop_hours` · `shop_settings` (paiements acceptés, payeur frais de livraison, seuil livraison offerte, politique retour, zones, livreurs privés) · `relay_points` (capacité, horaires, commission, gestionnaire).
 
 ## Catalogue (ART)
 
@@ -57,9 +57,9 @@ Machine à états commande : `pending_merchant → confirmed|rejected → prepar
 
 ## Relations clés
 
-- `user → roles` (N-N via `user_role`, + `shop_id` pour employés)
-- `shop → products → photos/variants/stock_movements`
-- `cart → cart_items` ; panier multi-boutiques → **une `order` par `shop_id`** → une `delivery` par commande
+- `user → role` (1-1 via `user_role`, `user_id` UNIQUE : un seul rôle par utilisateur)
+- `merchant → shop` (1-1, `shops.owner_id` UNIQUE) ; `shop → products → photos/variants/stock_movements`
+- `cart → cart_items` ; panier multi-boutiques → **une `order` par `shop_id`** → une `delivery` par commande (`deliveries.order_id` NOT NULL + FK)
 - `delivery → offers → courier` ; `delivery → proofs/incidents/gps_positions`
 - `payment → escrow → order` ; `wallet_transactions` alimente `wallets`
 - `subscription → invoices` ; `commission` sur order/delivery
