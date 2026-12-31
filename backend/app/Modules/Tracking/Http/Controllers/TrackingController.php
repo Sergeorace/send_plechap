@@ -30,6 +30,29 @@ class TrackingController extends ApiController
             ? $delivery->gpsPositions()->latest('recorded_at')->first()
             : null;
 
+        $eta = null;
+
+        if ($lastPosition && $delivery->dropoff_latitude !== null && $delivery->dropoff_longitude !== null
+            && in_array($delivery->status, [Delivery::STATUS_IN_TRANSIT, Delivery::STATUS_ARRIVED], true)) {
+            $distance = $this->distanceMeters(
+                (float) $lastPosition->latitude,
+                (float) $lastPosition->longitude,
+                (float) $delivery->dropoff_latitude,
+                (float) $delivery->dropoff_longitude
+            );
+            $speedKmh = match ($courier?->vehicle_type) {
+                'moto' => 25.0,
+                'velo' => 12.0,
+                'car' => 30.0,
+                default => 20.0,
+            };
+            $eta = [
+                'minutes' => max(1, (int) ceil($distance / ($speedKmh * 1000 / 60))),
+                'distance_remaining_m' => (int) round($distance),
+                'speed_kmh' => $speedKmh,
+            ];
+        }
+
         return $this->ok([
             'tracking_number' => $delivery->tracking_number,
             'status' => $delivery->status,
@@ -38,6 +61,7 @@ class TrackingController extends ApiController
             'scheduled_at' => $delivery->scheduled_at?->toIso8601String(),
             'picked_up_at' => $delivery->picked_up_at?->toIso8601String(),
             'delivered_at' => $delivery->delivered_at?->toIso8601String(),
+            'eta' => $eta,
             'shop' => $delivery->shop ? [
                 'name' => $delivery->shop->name,
                 'slug' => $delivery->shop->slug,
@@ -65,5 +89,16 @@ class TrackingController extends ApiController
                 'note' => $h->note,
             ])->values(),
         ]);
+    }
+
+    private function distanceMeters(float $lat1, float $lon1, float $lat2, float $lon2): float
+    {
+        $earthRadius = 6371000.0;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLon = deg2rad($lon2 - $lon1);
+        $a = sin($dLat / 2) ** 2
+            + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLon / 2) ** 2;
+
+        return 2 * $earthRadius * asin(sqrt($a));
     }
 }

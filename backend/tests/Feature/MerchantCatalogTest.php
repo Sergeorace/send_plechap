@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\User;
+use App\Modules\Orders\Models\Order;
 use App\Modules\Products\Models\Category;
 use App\Modules\Products\Models\Product;
 use App\Modules\Products\Models\ProductVariant;
@@ -53,6 +54,49 @@ class MerchantCatalogTest extends TestCase
         $response->assertCreated();
 
         return Shop::where('slug', $response->json('data.slug'))->firstOrFail();
+    }
+
+    public function test_merchant_stats_aggregate_orders_products_and_visits(): void
+    {
+        $shop = $this->createShopViaApi(['name' => 'Boutique stats']);
+
+        $client = User::factory()->create();
+        Order::create([
+            'order_number' => 'PL-STAT-1',
+            'user_id' => $client->id,
+            'shop_id' => $shop->id,
+            'status' => Order::STATUS_DELIVERED,
+            'payment_status' => 'paid',
+            'payment_method' => 'mobile_money',
+            'subtotal_xof' => 10000,
+            'delivery_fee_xof' => 1000,
+            'total_xof' => 11000,
+            'delivery_fee_payer' => 'customer',
+            'delivery_address_snapshot' => [],
+        ]);
+
+        Product::create([
+            'shop_id' => $shop->id,
+            'category_id' => $this->category->id,
+            'title' => 'Article top',
+            'slug' => 'article-top-'.uniqid(),
+            'price_xof' => 5000,
+            'stock' => 0,
+            'status' => Product::STATUS_SOLD_OUT,
+            'view_count' => 25,
+            'sold_count' => 40,
+        ]);
+
+        $this->asMerchant()
+            ->getJson("/api/v1/merchant/shops/{$shop->id}/stats")
+            ->assertOk()
+            ->assertJsonPath('data.orders.total', 1)
+            ->assertJsonPath('data.orders.delivered', 1)
+            ->assertJsonPath('data.revenue_xof', 11000)
+            ->assertJsonPath('data.visits', 25)
+            ->assertJsonPath('data.conversion_rate', 4)
+            ->assertJsonPath('data.stockouts', 1)
+            ->assertJsonPath('data.top_products.0.title', 'Article top');
     }
 
     public function test_create_shop_pending_and_assigns_merchant_role(): void

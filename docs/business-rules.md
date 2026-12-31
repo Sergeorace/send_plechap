@@ -81,3 +81,4 @@ appliquer un nettoyage manuel : supprimer `shop_employees`, dédupliquer
 | Boutique unique | `unique(owner_id)` | 409 `shop_already_exists` | `POST /merchant/shops` | FundamentalRulesTest |
 | Aucun employé | absence de table | 404 routes | `/employees` | FundamentalRulesTest + MerchantCatalogTest |
 | Livraison liée | `order_id` NOT NULL + FK | 422/409 | `POST /merchant/shops/{shop}/deliveries` | FundamentalRulesTest + DeliveriesFlowTest |
+> Les offres d’abonnement n’appliquent aucune limite d’employés ou de boutiques : les limites mentionnées au cahier des charges (ABO-09) sont remplacées par les règles 3.1 à 3.3. Seule la limite d’articles reste contrôlée (`max_products`).

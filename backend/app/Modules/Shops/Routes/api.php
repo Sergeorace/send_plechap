@@ -23,6 +23,7 @@ Route::prefix('api/v1')->middleware('api')->group(function () {
             Route::put('/hours', [MerchantShopController::class, 'updateHours']);
             Route::put('/settings', [MerchantShopController::class, 'updateSettings']);
             Route::get('/dashboard', [MerchantShopController::class, 'dashboard']);
+            Route::get('/stats', [MerchantShopController::class, 'stats']);
             Route::get('/share', [MerchantShopController::class, 'share']);
 
             Route::get('/products', [MerchantProductController::class, 'index']);

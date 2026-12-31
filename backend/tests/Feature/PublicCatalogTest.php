@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Models\User;
 use App\Modules\Addresses\Models\City;
 use App\Modules\Addresses\Models\Neighborhood;
+use App\Modules\Couriers\Models\Courier;
 use App\Modules\Deliveries\Models\Delivery;
+use App\Modules\Deliveries\Models\GpsPosition;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Products\Models\Category;
 use App\Modules\Products\Models\Product;
@@ -164,19 +166,43 @@ class PublicCatalogTest extends TestCase
             'delivery_address_snapshot' => [],
         ]);
 
+        $courier = Courier::create([
+            'user_id' => User::factory()->create()->id,
+            'status' => Courier::STATUS_ACTIVE,
+            'vehicle_type' => 'moto',
+            'rating_average' => 4.6,
+        ]);
+
         $delivery = Delivery::create([
             'tracking_number' => 'TRK-2026-000001',
             'short_code' => 'A1B2C3',
             'order_id' => $order->id,
             'shop_id' => $this->shop->id,
+            'courier_id' => $courier->id,
+            'dropoff_latitude' => 6.14,
+            'dropoff_longitude' => 1.23,
             'status' => Delivery::STATUS_IN_TRANSIT,
             'type' => 'standard',
+        ]);
+
+        GpsPosition::create([
+            'courier_id' => $courier->id,
+            'delivery_id' => $delivery->id,
+            'latitude' => 6.131,
+            'longitude' => 1.221,
+            'recorded_at' => now(),
         ]);
 
         $this->getJson('/api/v1/track/A1B2C3')
             ->assertOk()
             ->assertJsonPath('data.tracking_number', 'TRK-2026-000001')
-            ->assertJsonPath('data.status', 'in_transit');
+            ->assertJsonPath('data.status', 'in_transit')
+            ->assertJsonStructure(['data' => ['eta' => ['minutes', 'distance_remaining_m', 'speed_kmh']]]);
+
+        $eta = $this->getJson('/api/v1/track/A1B2C3')->json('data.eta');
+        $this->assertIsInt($eta['minutes']);
+        $this->assertGreaterThan(0, $eta['minutes']);
+        $this->assertGreaterThan(0, $eta['distance_remaining_m']);
 
         $this->getJson('/api/v1/track/INCONNU')->assertNotFound();
     }

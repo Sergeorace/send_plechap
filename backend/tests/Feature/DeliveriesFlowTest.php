@@ -285,6 +285,77 @@ class DeliveriesFlowTest extends TestCase
             ->assertJsonPath('data.position.latitude', 6.135);
     }
 
+    public function test_failed_delivery_can_be_rescheduled(): void
+    {
+        $client = User::factory()->create();
+        $order = Order::create([
+            'order_number' => 'PL-RESCHED-1',
+            'user_id' => $client->id,
+            'shop_id' => $this->shop->id,
+            'status' => Order::STATUS_CONFIRMED,
+            'payment_status' => 'unpaid',
+            'payment_method' => 'cash_on_delivery',
+            'subtotal_xof' => 10000,
+            'delivery_fee_xof' => 1000,
+            'total_xof' => 11000,
+            'delivery_fee_payer' => 'customer',
+            'delivery_address_snapshot' => [],
+        ]);
+
+        $delivery = Delivery::create([
+            'tracking_number' => 'TRK-RESCHED-1',
+            'order_id' => $order->id,
+            'shop_id' => $this->shop->id,
+            'client_id' => $client->id,
+            'status' => Delivery::STATUS_FAILED,
+            'attempt_no' => 1,
+            'dropoff_address' => 'Rue de la Paix',
+            'dropoff_latitude' => 6.14,
+            'dropoff_longitude' => 1.23,
+        ]);
+
+        Sanctum::actingAs($this->merchant);
+        $response = $this->postJson("/api/v1/merchant/deliveries/{$delivery->id}/reschedule", [
+            'scheduled_at' => now()->addDay()->toIso8601String(),
+            'delivery_slot' => 'morning',
+        ])->assertOk();
+
+        $this->assertSame(2, (int) $response->json('data.attempt_no'));
+        $this->assertSame(Delivery::STATUS_PENDING, $response->json('data.status'));
+        $this->assertSame('morning', $response->json('data.delivery_slot'));
+        $this->assertSame(1, $delivery->statusHistories()->where('status', Delivery::STATUS_PENDING)->count());
+    }
+
+    public function test_gps_suspicious_flag_and_nearby_client_notification(): void
+    {
+        Sanctum::actingAs($this->merchant);
+        $this->postJson("/api/v1/merchant/shops/{$this->shop->id}/deliveries",
+            $this->merchantPayload(['assignment_mode' => 'manual', 'courier_id' => $this->courier->id]))
+            ->assertCreated();
+        $delivery = Delivery::latest()->firstOrFail();
+        $delivery->update([
+            'status' => Delivery::STATUS_IN_TRANSIT,
+            'dropoff_latitude' => 6.14,
+            'dropoff_longitude' => 1.23,
+        ]);
+
+        Sanctum::actingAs($this->courierUser);
+
+        $this->postJson('/api/v1/courier/location', [
+            'latitude' => 6.1395, 'longitude' => 1.2295, 'delivery_id' => $delivery->id,
+        ])->assertOk();
+
+        $nearby = $this->getJson("/api/v1/track/{$delivery->tracking_number}")->assertOk();
+        $this->assertDatabaseHas('notifications', ['type' => 'delivery_nearby']);
+
+        $jump = $this->postJson('/api/v1/courier/location', [
+            'latitude' => 7.5, 'longitude' => 1.22, 'delivery_id' => $delivery->id,
+        ])->assertOk();
+        $this->assertTrue((bool) $jump->json('data.suspicious'));
+        $this->assertSame('vitesse_impossible', $jump->json('data.reason'));
+        $this->assertDatabaseHas('gps_positions', ['is_suspicious' => 1]);
+    }
+
     public function test_courier_incident_report(): void
     {
         Sanctum::actingAs($this->courierUser);

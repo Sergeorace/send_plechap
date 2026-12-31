@@ -51,6 +51,41 @@ class PaymentController extends ApiController
         return $this->created($this->payload($payment));
     }
 
+    public function export(Request $request)
+    {
+        abort_unless($request->user()->isAdmin(), 403);
+
+        $data = $request->validate([
+            'from' => ['nullable', 'date'],
+            'to' => ['nullable', 'date', 'after_or_equal:from'],
+        ]);
+
+        $payments = Payment::query()
+            ->when($data['from'] ?? null, fn ($q, $date) => $q->where('created_at', '>=', $date))
+            ->when($data['to'] ?? null, fn ($q, $date) => $q->where('created_at', '<=', $date.' 23:59:59'))
+            ->orderBy('id')->get();
+
+        return response()->stream(function () use ($payments) {
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['reference', 'provider', 'amount_xof', 'status', 'created_at']);
+
+            foreach ($payments as $payment) {
+                fputcsv($out, [
+                    $payment->reference,
+                    $payment->provider,
+                    $payment->amount_xof,
+                    $payment->status,
+                    $payment->created_at?->toIso8601String(),
+                ]);
+            }
+
+            fclose($out);
+        }, 200, [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="payments.csv"',
+        ]);
+    }
+
     /** POST /admin/payments/{payment}/refund — remboursement (PAI-08). */
     public function refund(Request $request, Payment $payment): JsonResponse
     {

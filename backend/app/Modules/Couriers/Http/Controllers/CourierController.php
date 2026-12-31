@@ -2,12 +2,14 @@
 
 namespace App\Modules\Couriers\Http\Controllers;
 
+use App\Models\User;
 use App\Modules\Couriers\Models\Courier;
 use App\Modules\Couriers\Models\CourierAvailability;
 use App\Modules\Couriers\Models\CourierDocument;
 use App\Modules\Deliveries\Events\CourierLocationUpdated;
 use App\Modules\Deliveries\Models\Delivery;
 use App\Modules\Deliveries\Models\GpsPosition;
+use App\Modules\Notifications\Services\NotificationService;
 use App\Modules\Wallet\Models\Remittance;
 use App\Modules\Wallet\Services\WalletService;
 use App\Shared\Http\Controllers\ApiController;
@@ -173,6 +175,51 @@ class CourierController extends ApiController
             'recorded_at' => now(),
         ]);
 
+        $previous = GpsPosition::where('courier_id', $courier->id)
+            ->where('id', '!=', $position->id)
+            ->latest('recorded_at')
+            ->first();
+
+        $suspicious = false;
+        $reason = null;
+
+        if ($previous) {
+            $seconds = max(1, $previous->recorded_at->diffInSeconds($position->recorded_at));
+            $distance = $this->distanceMeters(
+                (float) $previous->latitude,
+                (float) $previous->longitude,
+                (float) $position->latitude,
+                (float) $position->longitude
+            );
+
+            if ($distance / $seconds > 150 / 3.6 || $distance > 50000) {
+                $suspicious = true;
+                $reason = 'vitesse_impossible';
+            }
+        }
+
+        $position->update(['is_suspicious' => $suspicious, 'suspicious_reason' => $reason]);
+
+        if ($delivery && in_array($delivery->status, [Delivery::STATUS_IN_TRANSIT, Delivery::STATUS_ARRIVED], true)
+            && $delivery->dropoff_latitude !== null && $delivery->dropoff_longitude !== null) {
+            $distance = $this->distanceMeters(
+                (float) $position->latitude,
+                (float) $position->longitude,
+                (float) $delivery->dropoff_latitude,
+                (float) $delivery->dropoff_longitude
+            );
+
+            if ($distance <= 500) {
+                $client = User::find($delivery->order?->user_id);
+                if ($client) {
+                    app(NotificationService::class)->notify($client->id, 'delivery_nearby', [
+                        'shop' => $delivery->shop?->name,
+                        'distance_m' => (int) round($distance),
+                    ]);
+                }
+            }
+        }
+
         $courier->availability?->update([
             'latitude' => $data['latitude'],
             'longitude' => $data['longitude'],
@@ -181,7 +228,23 @@ class CourierController extends ApiController
 
         event(new CourierLocationUpdated($position, $delivery));
 
-        return $this->ok(['recorded' => true, 'at' => $position->recorded_at->toIso8601String()]);
+        return $this->ok([
+            'recorded' => true,
+            'at' => $position->recorded_at->toIso8601String(),
+            'suspicious' => $position->is_suspicious,
+            'reason' => $position->suspicious_reason,
+        ]);
+    }
+
+    private function distanceMeters(float $lat1, float $lon1, float $lat2, float $lon2): float
+    {
+        $earthRadius = 6371000.0;
+        $dLat = deg2rad($lat2 - $lat1);
+        $dLon = deg2rad($lon2 - $lon1);
+        $a = sin($dLat / 2) ** 2
+            + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLon / 2) ** 2;
+
+        return 2 * $earthRadius * asin(sqrt($a));
     }
 
     /** GET /courier/wallet — solde, gains et caisse (LVR-08/09, PAI-05). */

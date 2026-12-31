@@ -171,10 +171,40 @@ class MerchantDeliveryController extends ApiController
         return $this->ok($this->payload($delivery->fresh()));
     }
 
+    public function reschedule(Request $request, Delivery $delivery): JsonResponse
+    {
+        ShopAccess::authorize($request->user(), $delivery->shop, 'orders.manage');
+
+        abort_unless($delivery->status === Delivery::STATUS_FAILED, 422, 'Seule une livraison en échec peut être reprogrammée.');
+
+        $data = $request->validate([
+            'scheduled_at' => ['nullable', 'date'],
+            'delivery_slot' => ['nullable', Rule::in(['morning', 'afternoon', 'evening', 'exact'])],
+        ]);
+
+        $delivery->update([
+            'attempt_no' => $delivery->attempt_no + 1,
+            'status' => Delivery::STATUS_PENDING,
+            'courier_id' => null,
+            'scheduled_at' => $data['scheduled_at'] ?? $delivery->scheduled_at,
+            'delivery_slot' => $data['delivery_slot'] ?? $delivery->delivery_slot,
+        ]);
+
+        $delivery->statusHistories()->create([
+            'status' => Delivery::STATUS_PENDING,
+            'actor_id' => $request->user()->id,
+            'actor_type' => 'user',
+            'note' => 'Reprogrammation – tentative '.$delivery->attempt_no,
+        ]);
+
+        return $this->ok($this->payload($delivery->fresh()));
+    }
+
     private function payload(Delivery $d, array $extra = []): array
     {
         return array_merge([
             'id' => $d->id,
+            'attempt_no' => $d->attempt_no,
             'order_id' => $d->order_id,
             'tracking_number' => $d->tracking_number,
             'short_code' => $d->short_code,

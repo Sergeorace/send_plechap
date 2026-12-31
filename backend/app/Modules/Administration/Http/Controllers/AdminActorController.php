@@ -191,6 +191,24 @@ class AdminActorController extends ApiController
     // ---------------- Journal d'audit ----------------
 
     /** GET /admin/audit-logs — journal des actions sensibles (ADM-07). */
+    public function subscriptionStats(): JsonResponse
+    {
+        $subscriptions = \App\Modules\Subscriptions\Models\Subscription::with('plan')->get();
+        $active = ['trialing', 'active', 'grace_period'];
+
+        return $this->ok([
+            'total_subscriptions' => $subscriptions->count(),
+            'mrr_xof' => (int) $subscriptions->filter(fn ($s) => in_array($s->status, $active, true))
+                ->sum(fn ($s) => (int) ($s->plan?->price_xof ?? 0)),
+            'by_status' => $subscriptions->groupBy('status')->map->count()->all(),
+            'subscribers_by_plan' => $subscriptions->groupBy(fn ($s) => $s->plan?->name ?? 'Inconnue')
+                ->map->count()->all(),
+            'unpaid' => $subscriptions->where('status', 'past_due')->count(),
+            'cancelled_last_30_days' => $subscriptions->where('status', 'cancelled')
+                ->where('updated_at', '>=', now()->subDays(30))->count(),
+        ]);
+    }
+
     public function auditLogs(Request $request): JsonResponse
     {
         $data = $request->validate([

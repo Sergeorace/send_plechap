@@ -13,6 +13,7 @@ Route::prefix('api/v1')->middleware('api')->group(function () {
         Route::get('/deliveries/{delivery}/label', [MerchantDeliveryController::class, 'label']);
         Route::post('/deliveries/{delivery}/assign', [MerchantDeliveryController::class, 'assign']);
         Route::post('/deliveries/{delivery}/cancel', [MerchantDeliveryController::class, 'cancel']);
+        Route::post('/deliveries/{delivery}/reschedule', [MerchantDeliveryController::class, 'reschedule']);
     });
 
     // Missions côté livreur (LVR).

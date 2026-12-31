@@ -238,8 +238,6 @@ class SubscriptionService
 
         return [
             'max_products' => $limits['max_products'] ?? PHP_INT_MAX,
-            'max_employees' => $limits['max_employees'] ?? PHP_INT_MAX,
-            'max_shops' => $limits['max_shops'] ?? PHP_INT_MAX,
             'plan' => $plan?->name,
         ];
     }

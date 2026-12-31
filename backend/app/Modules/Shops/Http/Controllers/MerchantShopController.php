@@ -4,6 +4,7 @@ namespace App\Modules\Shops\Http\Controllers;
 
 use App\Models\User;
 use App\Modules\Orders\Models\Order;
+use App\Modules\Products\Models\Product;
 use App\Modules\Reviews\Models\Review;
 use App\Modules\Shops\Http\Resources\ShopResource;
 use App\Modules\Shops\Models\Shop;
@@ -263,6 +264,36 @@ $shop->load(['pickupCity', 'pickupNeighborhood', 'hours', 'settings', 'category'
     }
 
     /** GET /merchant/shops/{shop}/share — liens de partage & QR (RF-BOU-05). */
+    public function stats(Request $request, Shop $shop): JsonResponse
+    {
+        ShopAccess::authorize($request->user(), $shop);
+
+        $orders = Order::where('shop_id', $shop->id);
+        $today = now()->startOfDay();
+        $visits = (int) Product::where('shop_id', $shop->id)->sum('view_count');
+        $totalOrders = (clone $orders)->count();
+
+        return $this->ok([
+            'period' => [
+                'today_orders' => (clone $orders)->where('created_at', '>=', $today)->count(),
+            ],
+            'orders' => [
+                'total' => $totalOrders,
+                'delivered' => (clone $orders)->where('status', Order::STATUS_DELIVERED)->count(),
+                'by_status' => (clone $orders)->select('status')
+                    ->selectRaw('count(*) as total')->groupBy('status')->pluck('total', 'status'),
+            ],
+            'revenue_xof' => (clone $orders)->where('status', Order::STATUS_DELIVERED)->sum('total_xof'),
+            'visits' => $visits,
+            'conversion_rate' => $visits > 0 ? round($totalOrders / $visits * 100, 2) : 0,
+            'top_products' => Product::where('shop_id', $shop->id)
+                ->orderByDesc('sold_count')->limit(5)
+                ->get(['id', 'title', 'sold_count', 'stock']),
+            'stockouts' => (clone $orders)->exists() ? Product::query()
+                ->where('shop_id', $shop->id)->where('status', Product::STATUS_SOLD_OUT)->count() : 0,
+        ]);
+    }
+
     public function share(Request $request, Shop $shop): JsonResponse
     {
         ShopAccess::authorize($request->user(), $shop);

@@ -45,7 +45,7 @@ class Delivery extends Model
         'cod_method', 'cod_amount_xof', 'collected_amount_xof', 'collected_method',
         'cod_collected_at', 'instructions', 'recipient_name',
         'recipient_phone', 'relay_point_id', 'scheduled_at',
-        'picked_up_at', 'delivered_at',
+        'picked_up_at', 'delivered_at', 'attempt_no',
     ];
 
     protected $casts = [
@@ -56,6 +56,7 @@ class Delivery extends Model
         'scheduled_at' => 'datetime',
         'picked_up_at' => 'datetime',
         'delivered_at' => 'datetime',
+        'attempt_no' => 'integer',
     ];
 
     public function order(): BelongsTo

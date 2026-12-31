@@ -15,6 +15,7 @@ Route::prefix('api/v1')->middleware('api')->group(function () {
     });
 
     Route::middleware(['auth:sanctum', 'role:admin'])->group(function () {
+        Route::get('/admin/payments/export', [PaymentController::class, 'export']);
         Route::post('/admin/payments/{payment}/refund', [PaymentController::class, 'refund']);
     });
 });

@@ -6,6 +6,8 @@ use App\Models\User;
 use App\Modules\Deliveries\Models\Delivery;
 use App\Modules\Products\Models\Category;
 use App\Modules\Shops\Models\Shop;
+use App\Modules\Subscriptions\Models\SubscriptionPlan;
+use App\Modules\Subscriptions\Services\SubscriptionService;
 use App\Modules\Users\Models\Role;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -170,5 +172,27 @@ class FundamentalRulesTest extends TestCase
 
         $this->assertSame($order->id, (int) $response->json('data.order_id'));
         $this->assertSame(1, Delivery::where('order_id', $order->id)->count());
+    }
+
+    public function test_subscription_plans_do_not_apply_employee_or_shop_limits(): void
+    {
+        $this->seed(\Database\Seeders\SubscriptionPlansSeeder::class);
+
+        $free = SubscriptionPlan::where('slug', 'free')->where('audience', 'merchant')->firstOrFail();
+        $pro = SubscriptionPlan::where('slug', 'pro')->where('audience', 'merchant')->firstOrFail();
+
+        $this->assertArrayNotHasKey('max_employees', $free->limits);
+        $this->assertArrayNotHasKey('max_shops', $pro->limits);
+        $this->assertSame(10000, $pro->limits['max_products']);
+
+        $merchant = $this->merchant();
+        $shop = $this->createShop($merchant, 'Boutique sans limite employé');
+
+        $limits = app(SubscriptionService::class)->limitsForShop($shop->id);
+
+        $this->assertArrayNotHasKey('max_employees', $limits);
+        $this->assertArrayNotHasKey('max_shops', $limits);
+        $this->assertArrayHasKey('max_products', $limits);
+        $this->assertSame(1, $merchant->shops()->count());
     }
 }

@@ -17,6 +17,7 @@ Route::prefix('api/v1')->middleware('api')->group(function () {
         Route::get('/couriers/{courier}/documents', [AdminActorController::class, 'courierDocuments']);
         Route::post('/courier-documents/{document}/review', [AdminActorController::class, 'reviewCourierDocument']);
         Route::get('/audit-logs', [AdminActorController::class, 'auditLogs']);
+        Route::get('/subscriptions/stats', [AdminActorController::class, 'subscriptionStats']);
 
         // Contenu (ADM-02/04/06)
         Route::get('/categories', [AdminContentController::class, 'categories']);
