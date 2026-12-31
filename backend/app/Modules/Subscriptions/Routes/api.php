@@ -9,6 +9,7 @@ Route::prefix('api/v1')->middleware('api')->group(function () {
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/subscriptions/mine', [SubscriptionController::class, 'mine']);
+        Route::get('/subscriptions/simulator', [SubscriptionController::class, 'simulator']);
         Route::post('/subscriptions', [SubscriptionController::class, 'store']);
         Route::post('/subscriptions/{subscription}/cancel', [SubscriptionController::class, 'cancel']);
         Route::post('/subscriptions/{subscription}/change', [SubscriptionController::class, 'change']);

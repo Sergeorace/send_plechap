@@ -3,6 +3,7 @@
 use App\Modules\Administration\Http\Controllers\AdminActorController;
 use App\Modules\Administration\Http\Controllers\AdminConfigController;
 use App\Modules\Administration\Http\Controllers\AdminContentController;
+use App\Modules\Administration\Http\Controllers\AdminOpsController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('api/v1')->middleware('api')->group(function () {
@@ -10,6 +11,7 @@ Route::prefix('api/v1')->middleware('api')->group(function () {
         // Acteurs (ADM-01/05/07)
         Route::get('/users', [AdminActorController::class, 'users']);
         Route::post('/users/{user}/status', [AdminActorController::class, 'updateUserStatus']);
+        Route::get('/users/{user}/reliability', [AdminActorController::class, 'reliability']);
         Route::get('/shops', [AdminActorController::class, 'shops']);
         Route::post('/shops/{shop}/status', [AdminActorController::class, 'updateShopStatus']);
         Route::get('/couriers', [AdminActorController::class, 'couriers']);
@@ -17,6 +19,7 @@ Route::prefix('api/v1')->middleware('api')->group(function () {
         Route::get('/couriers/{courier}/documents', [AdminActorController::class, 'courierDocuments']);
         Route::post('/courier-documents/{document}/review', [AdminActorController::class, 'reviewCourierDocument']);
         Route::get('/audit-logs', [AdminActorController::class, 'auditLogs']);
+        Route::get('/ops/alerts', [AdminOpsController::class, 'alerts']);
         Route::get('/subscriptions/stats', [AdminActorController::class, 'subscriptionStats']);
 
         // Contenu (ADM-02/04/06)

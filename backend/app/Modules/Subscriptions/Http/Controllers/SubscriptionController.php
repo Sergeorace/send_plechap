@@ -55,6 +55,39 @@ class SubscriptionController extends ApiController
     }
 
     /** POST /subscriptions — souscription (essai 30 j ou paiement). */
+    public function simulator(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'audience' => ['required', Rule::in(['merchant', 'courier'])],
+            'monthly_orders' => ['required', 'integer', 'min:0'],
+            'avg_ticket_xof' => ['nullable', 'integer', 'min:0'],
+        ]);
+
+        $options = \App\Modules\Subscriptions\Models\SubscriptionPlan::query()
+            ->where('audience', $data['audience'])
+            ->where('is_active', true)
+            ->get()
+            ->map(fn ($plan) => [
+                'plan' => $plan->name,
+                'slug' => $plan->slug,
+                'price_xof' => $plan->price_xof,
+                'commission_rate' => $plan->commission_rate,
+                'estimated_cost_xof' => $plan->price_xof + (int) round(
+                    $data['monthly_orders'] * ($data['avg_ticket_xof'] ?? 0) * $plan->commission_rate / 100
+                ),
+            ])
+            ->sortBy('estimated_cost_xof')
+            ->values();
+
+        return $this->ok([
+            'audience' => $data['audience'],
+            'monthly_orders' => $data['monthly_orders'],
+            'avg_ticket_xof' => $data['avg_ticket_xof'] ?? 0,
+            'options' => $options,
+            'recommended' => $options->first(),
+        ]);
+    }
+
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([

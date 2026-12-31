@@ -209,6 +209,11 @@ class AdminActorController extends ApiController
         ]);
     }
 
+    public function reliability(User $user): JsonResponse
+    {
+        return $this->ok(app(\App\Modules\Reviews\Services\ReliabilityService::class)->forUser($user));
+    }
+
     public function auditLogs(Request $request): JsonResponse
     {
         $data = $request->validate([

@@ -200,6 +200,17 @@ class CourierController extends ApiController
 
         $position->update(['is_suspicious' => $suspicious, 'suspicious_reason' => $reason]);
 
+        if ($suspicious) {
+            $recentSuspicious = GpsPosition::where('courier_id', $courier->id)
+                ->where('is_suspicious', true)
+                ->where('recorded_at', '>=', now()->subMinutes(10))
+                ->count();
+
+            if ($recentSuspicious >= 3) {
+                $courier->update(['status' => Courier::STATUS_SUSPENDED]);
+            }
+        }
+
         if ($delivery && in_array($delivery->status, [Delivery::STATUS_IN_TRANSIT, Delivery::STATUS_ARRIVED], true)
             && $delivery->dropoff_latitude !== null && $delivery->dropoff_longitude !== null) {
             $distance = $this->distanceMeters(
