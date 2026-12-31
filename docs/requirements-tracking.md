@@ -135,15 +135,15 @@ Référence : `Cahier_des_charges_Plechap (1).pdf` v1.1 (décembre 2026).
 | RF-CNF-07 | CNF | C | Score de fiabilité du client visible du commerçant ; acompte exigé au-delà d’un seuil d’échecs. | À analyser | Score client + acompte : phase paiements avancée |  |  |
 | RF-CNF-08 | CNF | C | Détection de position suspecte (positions incohérentes, vitesses impossibles, fausse position) avec alerte et suspension de la mission. | À analyser | Détection position suspecte : à implémenter sur gps_positions |  |  |
 | RF-CNF-09 | CNF | C | Vérification régulière du livreur par selfie. | À analyser | Selfie de vérification : phase livreurs avancée |  |  |
-| RF-COM-01 | COM | M | Notifications multicanal : push (Firebase), SMS, WhatsApp (option du commerçant), avec bascule automatique vers le SMS si la notification ne peut être livrée. | À analyser | | | |
-| RF-COM-02 | COM | M | Messages types pour chaque étape, personnalisables avec le nom de la boutique. | À analyser | | | |
-| RF-COM-03 | COM | M | Alertes au commerçant : nouvelle commande, stock bas, livraison effectuée, paiement reçu. | À analyser | | | |
+| RF-COM-01 | COM | M | Notifications multicanal : push (Firebase), SMS, WhatsApp (option du commerçant), avec bascule automatique vers le SMS si la notification ne peut être livrée. | Testé | NotificationService multicanal (in_app/push/sms/whatsapp), bascule SMS si échec, préférences par catégorie | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-COM-02 | COM | M | Messages types pour chaque étape, personnalisables avec le nom de la boutique. | Testé | MessageTemplate par type/canal/locale avec rendu {variables} + boutique | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-COM-03 | COM | M | Alertes au commerçant : nouvelle commande, stock bas, livraison effectuée, paiement reçu. | Testé | Alertes commerçant : new_order, low_stock (seuil 5), delivery_completed, payment_received | tests/Feature/CommsTrustAdminFlowTest.php | |
 | RF-COM-04 | COM | S | Alerte de proximité envoyée au client (« le livreur est à 5 minutes »). | À analyser | | | |
-| RF-COM-05 | COM | S | Préférences de notification paramétrables par utilisateur ; canaux Android et catégories iOS distincts. | À analyser | | | |
+| RF-COM-05 | COM | S | Préférences de notification paramétrables par utilisateur ; canaux Android et catégories iOS distincts. | Testé | GET/PUT /notifications/preferences par catégorie et canaux | tests/Feature/CommsTrustAdminFlowTest.php | |
 | RF-COM-06 | COM | C | Appel masqué : client et livreur s’appellent sans voir leurs numéros réels. | À analyser | | | |
 | RF-COM-07 | COM | C | Chat court avec messages rapides (« Je suis devant », « Pouvez-vous partager votre position ? »). | À analyser | | | |
-| RF-COM-08 | COM | S | Interface en français, messages simples et pictogrammes ; extension possible à l’éwé et au kabiyè. | À analyser | | | |
-| RF-COM-09 | COM | S | Centre de notifications dans l’application (historique, lu / non lu). · Cahier des charges | À analyser | | | |
+| RF-COM-08 | COM | S | Interface en français, messages simples et pictogrammes ; extension possible à l’éwé et au kabiyè. | Implémenté | Messages en français par défaut ; locale par utilisateur, templates multilingues prévus (éwé/kabiyè non traduits) |  | |
+| RF-COM-09 | COM | S | Centre de notifications dans l’application (historique, lu / non lu). · Cahier des charges | Testé | GET /notifications + POST read/read-all, statuts read_at | tests/Feature/CommsTrustAdminFlowTest.php | |
 | RF-INC-01 | INC | S | Motifs d’échec normalisés : client injoignable, adresse introuvable, client absent, refus du colis, colis endommagé, paiement refusé, incident de sécurité. | Testé | Incident types normalisés (client absent, adresse introuvable, paiement refusé…) | tests/Feature/DisputesFlowTest.php |  |
 | RF-INC-02 | INC | S | Procédure d’échec : tentative d’appel, attente rémunérée limitée à 10 minutes, constat avec photo, clôture en échec. | Implémenté | contact_attempts sur incidents + statut failed via transitions | tests/Feature/DisputesFlowTest.php | attente rémunérée 10 min = règle métier à coder |
 | RF-INC-03 | INC | S | Reprogrammation en un clic par le client ou le commerçant ; nouvelle tentative facturée selon la grille. | À analyser | Reprogrammation 1 clic : endpoint à créer |  |  |
@@ -152,30 +152,30 @@ Référence : `Cahier_des_charges_Plechap (1).pdf` v1.1 (décembre 2026).
 | RF-INC-06 | INC | S | Ouverture d’un litige par le client, le commerçant ou le livreur avec description, photos et historique automatique ; arbitrage par l’administrateur (remboursement, indemnisation, sanction). | Testé | POST /disputes + evidences + GET /admin/disputes + resolve (refund/compensate/sanction/reject) | tests/Feature/DisputesFlowTest.php |  |
 | RF-INC-07 | INC | S | Suivi des litiges avec délais de traitement et notification des décisions. | Testé | sla_due_at 72 h + file admin sla_breached ; notifications phase COM | tests/Feature/DisputesFlowTest.php |  |
 | RF-INC-08 | INC | C | Livraison à un tiers autorisé (voisin, gardien) ou dépôt en point relais. | Implémenté | recipient_name/phone + dropoff_place_code (tiers autorisé, point relais) | tests/Feature/PaymentsFlowTest.php | flux point relais à compléter |
-| RF-EVA-01 | EVA | S | Note de 1 à 5 étoiles et commentaire sur la livraison (ponctualité, état du colis, courtoisie). | À analyser | | | |
-| RF-EVA-02 | EVA | S | Avis sur l’article et sur la boutique, réservé aux clients ayant reçu la commande (achat vérifié). | À analyser | | | |
-| RF-EVA-03 | EVA | S | Moyenne glissante et badges (« livreur 5 étoiles », « boutique fiable »). | À analyser | | | |
-| RF-EVA-04 | EVA | S | Examen par l’administrateur des avis abusifs ou signalés. | À analyser | | | |
-| RF-EVA-05 | EVA | C | Le livreur note le client et le commerçant ; le commerçant répond aux avis. | À analyser | | | |
-| RF-RAP-01 | RAP | M | Commerçant : commandes par statut, chiffre d’affaires, ventes par article, fonds en attente, taux de réussite, délai moyen, zones actives, performance par livreur. | À analyser | | | |
-| RF-RAP-02 | RAP | S | Livreur : courses et gains du jour, taux d’acceptation, note, objectifs et primes. | À analyser | | | |
-| RF-RAP-03 | RAP | S | Administrateur : commandes, livraisons, volume financier, commissions, litiges ouverts, boutiques et livreurs actifs, carte de chaleur des demandes. | À analyser | | | |
+| RF-EVA-01 | EVA | S | Note de 1 à 5 étoiles et commentaire sur la livraison (ponctualité, état du colis, courtoisie). | Testé | POST /orders/{order}/reviews : note livraison 1-5 + critères + commentaire | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-EVA-02 | EVA | S | Avis sur l’article et sur la boutique, réservé aux clients ayant reçu la commande (achat vérifié). | Testé | Avis article/boutique réservés aux commandes delivered (verified_purchase) | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-EVA-03 | EVA | S | Moyenne glissante et badges (« livreur 5 étoiles », « boutique fiable »). | Testé | Moyennes + badges top_courier/top_shop/five_star/reliable calculés sur avis publiés | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-EVA-04 | EVA | S | Examen par l’administrateur des avis abusifs ou signalés. | Testé | GET /admin/reviews + moderate (published/hidden/reported) + signalement → reported | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-EVA-05 | EVA | C | Le livreur note le client et le commerçant ; le commerçant répond aux avis. | Testé | POST /reviews livreur→boutique/client, POST /reviews/{id}/reply commerçant | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-RAP-01 | RAP | M | Commerçant : commandes par statut, chiffre d’affaires, ventes par article, fonds en attente, taux de réussite, délai moyen, zones actives, performance par livreur. | Testé | GET /merchant/shops/{shop}/reports : statuts, CA, top articles, fonds attente, taux réussite, délai moyen, zones, livreurs | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-RAP-02 | RAP | S | Livreur : courses et gains du jour, taux d’acceptation, note, objectifs et primes. | Testé | GET /courier/reports : courses/gains jour, taux acceptation, note, fiabilité | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-RAP-03 | RAP | S | Administrateur : commandes, livraisons, volume financier, commissions, litiges ouverts, boutiques et livreurs actifs, carte de chaleur des demandes. | Testé | GET /admin/reports/overview : volumes, finances, commissions, litiges, acteurs, heatmap quartiers | tests/Feature/CommsTrustAdminFlowTest.php | |
 | RF-RAP-04 | RAP | C | Alertes de pilotage : retard anormal, écart de caisse, livreur inactif avec colis, pic de demandes sans livreur. | À analyser | | | |
-| RF-RAP-05 | RAP | S | Exports PDF, Excel et CSV avec filtres de période. · Cahier des charges | À analyser | | | |
-| RF-ADM-01 | ADM | M | Gestion des utilisateurs, validation des boutiques et des dossiers livreurs, suspension et réactivation. | À analyser | | | |
-| RF-ADM-02 | ADM | M | Gestion des catégories de produits, de la liste des produits interdits et de la modération des articles. | À analyser | | | |
-| RF-ADM-03 | ADM | M | Paramétrage des zones, tarifs, commissions, primes, plafonds de caisse et offres d’abonnement. | À analyser | | | |
-| RF-ADM-04 | ADM | M | Gestion du contenu du site vitrine : bannières, produits à la une, pages d’information. | À analyser | | | |
-| RF-ADM-05 | ADM | S | Gestion des litiges, remboursements et sanctions. | À analyser | | | |
-| RF-ADM-06 | ADM | S | Modèles de messages et paramètres de notification. | À analyser | | | |
-| RF-ADM-07 | ADM | S | Journal d’audit de toutes les actions sensibles (qui a modifié quoi et quand). | À analyser | | | |
-| RF-ADM-08 | ADM | C | Gestion des points relais : création, capacité, horaires, commissions. | À analyser | | | |
-| RF-ADM-09 | ADM | M | Contrôle des versions : version minimale d’application exigée, mode maintenance, interrupteurs de fonctionnalités. | À analyser | | | |
-| RF-SUP-01 | SUP | S | Centre d’aide intégré : questions fréquentes par profil (client, commerçant, livreur). | À analyser | | | |
-| RF-SUP-02 | SUP | S | Création d’un ticket de support avec description et pièces jointes ; suivi de son état. | À analyser | | | |
-| RF-SUP-03 | SUP | S | Contact rapide du support par appel ou WhatsApp depuis l’application. | À analyser | | | |
-| RF-SUP-04 | SUP | S | File de tickets côté administration : affectation, réponse, clôture, délais. | À analyser | | | |
-| RF-SUP-05 | SUP | S | Signalement d’abus (boutique, article, utilisateur) depuis chaque écran concerné. | À analyser | | | |
+| RF-RAP-05 | RAP | S | Exports PDF, Excel et CSV avec filtres de période. · Cahier des charges | Testé | Export CSV commandes avec filtres from/to (PDF/Excel non implémentés) | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-ADM-01 | ADM | M | Gestion des utilisateurs, validation des boutiques et des dossiers livreurs, suspension et réactivation. | Testé | GET /admin/users|shops|couriers + POST status (suspend/réactive, tokens révoqués) + documents livreur | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-ADM-02 | ADM | M | Gestion des catégories de produits, de la liste des produits interdits et de la modération des articles. | Testé | CRUD /admin/categories + /admin/blacklist (produits interdits) + modération avis | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-ADM-03 | ADM | M | Paramétrage des zones, tarifs, commissions, primes, plafonds de caisse et offres d’abonnement. | Testé | Zones, tarifs, points relais, plans d\u0027abonnement (upsert par slug) | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-ADM-04 | ADM | M | Gestion du contenu du site vitrine : bannières, produits à la une, pages d’information. | Testé | CRUD /admin/banners + /admin/info-pages (contenu vitrine) | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-ADM-05 | ADM | S | Gestion des litiges, remboursements et sanctions. | Testé | Litiges admin (disputes resolve) + blacklist sanctions + remboursements paiements | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-ADM-06 | ADM | S | Modèles de messages et paramètres de notification. | Testé | CRUD /admin/message-templates (upsert key+channel+locale) | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-ADM-07 | ADM | S | Journal d’audit de toutes les actions sensibles (qui a modifié quoi et quand). | Testé | AuditService::log sur actions sensibles + GET /admin/audit-logs | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-ADM-08 | ADM | C | Gestion des points relais : création, capacité, horaires, commissions. | Testé | CRUD /admin/relay-points (capacité, horaires, commission) | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-ADM-09 | ADM | M | Contrôle des versions : version minimale d’application exigée, mode maintenance, interrupteurs de fonctionnalités. | Testé | GET/POST /admin/app-versions (version min, force_update) + /admin/feature-flags | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-SUP-01 | SUP | S | Centre d’aide intégré : questions fréquentes par profil (client, commerçant, livreur). | Testé | GET /support/faq?profile=client|merchant|courier + /support/contact | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-SUP-02 | SUP | S | Création d’un ticket de support avec description et pièces jointes ; suivi de son état. | Testé | POST /support/tickets + pièces jointes + GET detail + POST messages | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-SUP-03 | SUP | S | Contact rapide du support par appel ou WhatsApp depuis l’application. | Testé | GET /support/contact (téléphone, WhatsApp, email, horaires) — config/support.php | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-SUP-04 | SUP | S | File de tickets côté administration : affectation, réponse, clôture, délais. | Testé | File admin : GET /admin/support/tickets + assign/reply/close/reopen + first_response_at | tests/Feature/CommsTrustAdminFlowTest.php | |
+| RF-SUP-05 | SUP | S | Signalement d’abus (boutique, article, utilisateur) depuis chaque écran concerné. | Testé | POST /reports (shop/product/user/review/delivery) + GET /admin/reports + resolve | tests/Feature/CommsTrustAdminFlowTest.php | |
 | RF-SUP-06 | SUP | C | Tutoriels courts (images ou vidéos légères) pour les commerçants et les livreurs. · Cahier des charges | À analyser | | | |
 | RF-MOB-01 | MOB | M | Base de code Dart partagée pour Android, iPhone et web, organisée en paquets réutilisables (monorepo). | À analyser | | | |
 | RF-MOB-02 | MOB | M | Fonctionnement hors connexion : base locale, file d’attente d’actions persistée, synchronisation avec reprise automatique. | En cours | file d attente + sync : frontend ; base idempotency_keys côté serveur pour rejouer sans doublon | tests/Feature/MobileConfigTest.php | côté app Flutter |

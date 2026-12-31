@@ -7,6 +7,7 @@ use App\Modules\Deliveries\Events\DeliveryStatusChanged;
 use App\Modules\Deliveries\Models\Delivery;
 use App\Modules\Deliveries\Models\DeliveryOffer;
 use App\Modules\Deliveries\Models\DeliveryStatusHistory;
+use App\Modules\Notifications\Services\NotificationService;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Payments\Services\SettlementService;
 use App\Modules\Wallet\Services\WalletService;
@@ -146,6 +147,29 @@ class DeliveryService
         });
 
         event(new DeliveryStatusChanged($delivery->fresh(['courier.user', 'shop'])));
+
+        // Notification client à chaque étape (COM-02/03).
+        if ($delivery->client_id) {
+            app(NotificationService::class)->notify(
+                $delivery->client_id, 'delivery_'.$to,
+                [
+                    'tracking_number' => $delivery->tracking_number,
+                    'status' => $to,
+                    'shop_name' => $delivery->shop?->name,
+                ]
+            );
+        }
+
+        // Alerte commerçant : livraison effectuée (COM-03).
+        if ($to === Delivery::STATUS_DELIVERED && $delivery->shop?->owner_id) {
+            app(NotificationService::class)->notify(
+                $delivery->shop->owner_id, 'delivery_completed',
+                [
+                    'tracking_number' => $delivery->tracking_number,
+                    'shop_name' => $delivery->shop->name,
+                ]
+            );
+        }
 
         return $delivery->fresh();
     }

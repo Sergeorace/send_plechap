@@ -4,6 +4,7 @@ namespace App\Modules\Orders\Http\Controllers;
 
 use App\Modules\Deliveries\Services\AttributionService;
 use App\Modules\Deliveries\Services\DeliveryService;
+use App\Modules\Notifications\Services\NotificationService;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Models\OrderItem;
 use App\Modules\Orders\Models\OrderStatusHistory;
@@ -79,6 +80,15 @@ class MerchantOrderController extends ApiController
         });
 
         $this->createDeliveryFor($order->fresh());
+
+        // Confirmation client + alerte commerçant (COM-03).
+        if ($order->user_id) {
+            app(NotificationService::class)
+                ->notify($order->user_id, 'order_confirmed', [
+                    'order_number' => $order->order_number,
+                    'shop_name' => $order->shop?->name,
+                ]);
+        }
 
         return $this->ok($this->detail($order->fresh(['items', 'user:id,name,phone', 'shop:id,name,slug'])));
     }
@@ -284,6 +294,17 @@ class MerchantOrderController extends ApiController
                 'reference_type' => 'order',
                 'reference_id' => $order->id,
             ]);
+
+            // Alerte stock bas au franchissement du seuil (COM-03).
+            $previous = $stockAfter + $item->quantity;
+            if ($previous > 5 && $stockAfter <= 5 && $order->shop?->owner_id) {
+                app(\App\Modules\Notifications\Services\NotificationService::class)
+                    ->notify($order->shop->owner_id, 'low_stock', [
+                        'product_name' => $item->title,
+                        'stock' => $stockAfter,
+                        'shop_name' => $order->shop->name,
+                    ]);
+            }
         }
     }
 

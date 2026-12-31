@@ -129,6 +129,16 @@ class CheckoutService
                     'note' => 'Commande créée',
                 ]);
 
+                // Alerte commerçant : nouvelle commande (COM-03).
+                if ($shop->owner_id) {
+                    app(\App\Modules\Notifications\Services\NotificationService::class)
+                        ->notify($shop->owner_id, 'new_order', [
+                            'order_number' => $order->order_number,
+                            'shop_name' => $shop->name,
+                            'total_xof' => $order->total_xof,
+                        ]);
+                }
+
                 $orders->push($order);
             }
 

@@ -96,6 +96,16 @@ class PaymentService
                 $order = Order::find($payment->payable_id);
                 if ($order && $order->payment_status !== 'paid') {
                     $order->update(['payment_status' => 'paid']);
+
+                    // Alerte commerçant : paiement reçu (COM-03).
+                    if ($order->shop?->owner_id) {
+                        app(\App\Modules\Notifications\Services\NotificationService::class)
+                            ->notify($order->shop->owner_id, 'payment_received', [
+                                'order_number' => $order->order_number,
+                                'shop_name' => $order->shop->name,
+                                'amount_xof' => $payment->amount_xof,
+                            ]);
+                    }
                 }
 
                 // Séquestre : fonds bloqués jusqu'à livraison + délai de contestation.

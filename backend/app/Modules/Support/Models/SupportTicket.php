@@ -33,6 +33,6 @@ class SupportTicket extends Model
 
     public function messages(): HasMany
     {
-        return $this->hasMany(TicketMessage::class)->oldest();
+        return $this->hasMany(TicketMessage::class, 'ticket_id')->oldest();
     }
 }

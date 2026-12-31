@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class AppNotification extends Model
 {
+    protected $table = 'notifications';
+
     protected $fillable = [
         'user_id', 'type', 'channel', 'title', 'body', 'data',
         'locale', 'status', 'sent_at', 'read_at',
