@@ -23,6 +23,7 @@ Route::prefix('api/v1')->middleware('api')->group(function () {
         Route::get('/deliveries', [CourierMissionController::class, 'deliveries']);
         Route::get('/deliveries/{delivery}', [CourierMissionController::class, 'showDelivery']);
         Route::post('/deliveries/{delivery}/status', [CourierMissionController::class, 'updateStatus']);
+        Route::post('/deliveries/{delivery}/cod', [CourierMissionController::class, 'recordCod']);
         Route::post('/incidents', [CourierMissionController::class, 'storeIncident']);
         Route::get('/incidents', [CourierMissionController::class, 'incidents']);
     });

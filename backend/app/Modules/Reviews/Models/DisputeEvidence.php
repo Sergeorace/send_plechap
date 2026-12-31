@@ -8,6 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DisputeEvidence extends Model
 {
+    // « evidence » est indénombrable pour le pluraliseur Laravel.
+    protected $table = 'dispute_evidences';
+
     protected $fillable = ['dispute_id', 'uploaded_by', 'file_path', 'type'];
 
     public function dispute(): BelongsTo

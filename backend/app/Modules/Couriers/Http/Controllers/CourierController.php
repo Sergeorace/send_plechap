@@ -8,6 +8,8 @@ use App\Modules\Couriers\Models\CourierDocument;
 use App\Modules\Deliveries\Events\CourierLocationUpdated;
 use App\Modules\Deliveries\Models\Delivery;
 use App\Modules\Deliveries\Models\GpsPosition;
+use App\Modules\Wallet\Models\Remittance;
+use App\Modules\Wallet\Services\WalletService;
 use App\Shared\Http\Controllers\ApiController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -180,6 +182,60 @@ class CourierController extends ApiController
         event(new CourierLocationUpdated($position, $delivery));
 
         return $this->ok(['recorded' => true, 'at' => $position->recorded_at->toIso8601String()]);
+    }
+
+    /** GET /courier/wallet — solde, gains et caisse (LVR-08/09, PAI-05). */
+    public function wallet(Request $request): JsonResponse
+    {
+        $courier = $this->courier($request);
+        abort_unless($courier, 404);
+
+        return $this->ok(app(WalletService::class)->courierSummary($courier));
+    }
+
+    /** GET /courier/remittances — historique des reversements. */
+    public function remittances(Request $request): JsonResponse
+    {
+        $courier = $this->courier($request);
+        abort_unless($courier, 404);
+
+        return $this->ok(
+            Remittance::where('payer_type', 'courier')
+                ->where('payer_id', $courier->id)
+                ->latest()->limit(50)->get()
+        );
+    }
+
+    /**
+     * POST /courier/remittances — reversement des espèces vers Pléchap
+     * avec preuve de transaction (PAI-06).
+     */
+    public function storeRemittance(Request $request): JsonResponse
+    {
+        $courier = $this->courier($request);
+        abort_unless($courier, 404);
+
+        $data = $request->validate([
+            'amount_xof' => ['required', 'integer', 'min:1'],
+            'direction' => ['sometimes', Rule::in(['courier_to_platform', 'courier_to_shop'])],
+            'shop_id' => ['nullable', 'integer', 'exists:shops,id', 'required_if:direction,courier_to_shop'],
+            'proof' => ['nullable', 'file', 'max:10240'],
+        ]);
+
+        $direction = $data['direction'] ?? 'courier_to_platform';
+        abort_unless($direction === 'courier_to_platform' || ! empty($data['shop_id']), 422);
+
+        $remittance = app(WalletService::class)->remit(
+            $direction, 'courier', $courier->id, $data['amount_xof'],
+            $request->hasFile('proof') ? $request->file('proof')->store('remittances', 'local') : null,
+        );
+
+        return $this->created([
+            'id' => $remittance->id,
+            'reference' => $remittance->reference,
+            'amount_xof' => $remittance->amount_xof,
+            'status' => $remittance->status,
+        ]);
     }
 
     private function courier(Request $request): ?Courier

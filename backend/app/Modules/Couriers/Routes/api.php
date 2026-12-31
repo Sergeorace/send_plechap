@@ -15,5 +15,8 @@ Route::prefix('api/v1')->middleware('api')->group(function () {
         Route::patch('/me', [CourierController::class, 'update']);
         Route::post('/availability', [CourierController::class, 'updateAvailability']);
         Route::post('/location', [CourierController::class, 'updateLocation']);
+        Route::get('/wallet', [CourierController::class, 'wallet']);
+        Route::get('/remittances', [CourierController::class, 'remittances']);
+        Route::post('/remittances', [CourierController::class, 'storeRemittance']);
     });
 });

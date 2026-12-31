@@ -8,6 +8,8 @@ use App\Modules\Deliveries\Models\Delivery;
 use App\Modules\Deliveries\Models\DeliveryOffer;
 use App\Modules\Deliveries\Models\DeliveryStatusHistory;
 use App\Modules\Orders\Models\Order;
+use App\Modules\Payments\Services\SettlementService;
+use App\Modules\Wallet\Services\WalletService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -242,6 +244,15 @@ class DeliveryService
             // Encaissement à la livraison : la commande est soldée.
             if ($order->payment_method === 'cash_on_delivery' && $order->payment_status === 'unpaid') {
                 $order->update(['payment_status' => 'paid']);
+            }
+
+            // Règlement : séquestre libéré, commission, portefeuille boutique (PAI/ABO).
+            app(SettlementService::class)->settleOrder($order);
+
+            // Gains livreur : frais de livraison vers son portefeuille.
+            if ($delivery->fee_xof > 0 && $delivery->courier_id) {
+                app(WalletService::class)
+                    ->creditCourier($delivery->courier_id, $delivery->fee_xof, 'delivery_earning', $delivery);
             }
         }
 

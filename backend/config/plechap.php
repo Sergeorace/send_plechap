@@ -50,4 +50,8 @@ return [
         'default_driver' => env('PAYMENT_DRIVER', 'manual'),
         'webhook_tolerance_seconds' => 300,
     ],
+
+    'commission' => [
+        'default_rate' => env('COMMISSION_DEFAULT_RATE', 10), // % — offre gratuite majorée via plan
+    ],
 ];

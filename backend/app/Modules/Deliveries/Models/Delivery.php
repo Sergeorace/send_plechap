@@ -42,7 +42,8 @@ class Delivery extends Model
         'dropoff_address', 'dropoff_landmark', 'dropoff_details',
         'dropoff_latitude', 'dropoff_longitude', 'dropoff_place_code',
         'delivery_slot', 'delivery_method', 'fee_xof', 'fee_payer',
-        'cod_method', 'cod_amount_xof', 'instructions', 'recipient_name',
+        'cod_method', 'cod_amount_xof', 'collected_amount_xof', 'collected_method',
+        'cod_collected_at', 'instructions', 'recipient_name',
         'recipient_phone', 'relay_point_id', 'scheduled_at',
         'picked_up_at', 'delivered_at',
     ];
@@ -50,6 +51,8 @@ class Delivery extends Model
     protected $casts = [
         'fee_xof' => 'integer',
         'cod_amount_xof' => 'integer',
+        'collected_amount_xof' => 'integer',
+        'cod_collected_at' => 'datetime',
         'scheduled_at' => 'datetime',
         'picked_up_at' => 'datetime',
         'delivered_at' => 'datetime',

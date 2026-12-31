@@ -6,6 +6,7 @@ use App\Modules\Couriers\Models\Courier;
 use App\Modules\Deliveries\Events\DeliveryOfferCreated;
 use App\Modules\Deliveries\Models\Delivery;
 use App\Modules\Deliveries\Models\DeliveryOffer;
+use App\Modules\Subscriptions\Services\SubscriptionService;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -73,7 +74,11 @@ class AttributionService
             ->whereHas('availability', fn ($q) => $q->where('status', 'online'))
             ->with(['availability', 'user:id,name'])
             ->when($excludeCourierId, fn ($q) => $q->where('id', '!=', $excludeCourierId))
-            ->get();
+            ->get()
+            // ABO-06/07 : abonnement impayé expiré → plus de nouvelles offres.
+            ->filter(fn (Courier $c) => app(SubscriptionService::class)
+                ->courierCanReceiveOffers($c))
+            ->values();
 
         $scored = $couriers->map(function (Courier $courier) use ($delivery, $weights, $initialRadiusKm) {
             $distanceKm = $this->distanceKm(

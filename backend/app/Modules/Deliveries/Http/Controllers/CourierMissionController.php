@@ -9,6 +9,7 @@ use App\Modules\Deliveries\Models\DeliveryProof;
 use App\Modules\Deliveries\Models\Incident;
 use App\Modules\Deliveries\Services\AttributionService;
 use App\Modules\Deliveries\Services\DeliveryService;
+use App\Modules\Wallet\Services\WalletService;
 use App\Shared\Http\Controllers\ApiController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -205,6 +206,41 @@ class CourierMissionController extends ApiController
         ]);
 
         return $this->created($incident->only(['id', 'type', 'status', 'created_at']));
+    }
+
+    /**
+     * POST /courier/deliveries/{delivery}/cod — encaissement à la livraison
+     * (PAI-04) : montant et moyen réellement collectés ; écart → incident.
+     */
+    public function recordCod(Request $request, Delivery $delivery): JsonResponse
+    {
+        $courier = $this->courier($request);
+        abort_unless($courier && $delivery->courier_id === $courier->id, 404);
+        abort_unless(in_array($delivery->status, [
+            Delivery::STATUS_IN_TRANSIT, Delivery::STATUS_ARRIVED,
+        ], true), 422, 'Course non encore à l\'étape d\'encaissement.');
+        abort_unless($delivery->cod_amount_xof, 422, 'Cette course n\'est pas payée à la livraison.');
+
+        $data = $request->validate([
+            'amount_xof' => ['required', 'integer', 'min:0'],
+            'method' => ['required', Rule::in(['cash', 'tmoney', 'flooz'])],
+        ]);
+
+        $result = app(WalletService::class)
+            ->recordCodCollection($delivery, $data['amount_xof'], $data['method']);
+
+        // Écart avec le montant attendu → alerte incident (PAI-04).
+        if ($result['mismatch']) {
+            Incident::create([
+                'delivery_id' => $delivery->id,
+                'order_id' => $delivery->order_id,
+                'reported_by' => $request->user()->id,
+                'type' => Incident::TYPE_PAYMENT_REFUSED,
+                'description' => "Écart encaissement : attendu {$result['expected_amount_xof']} FCFA, reçu {$data['amount_xof']} FCFA.",
+            ]);
+        }
+
+        return $this->ok($result);
     }
 
     /** GET /courier/incidents — mes signalements. */

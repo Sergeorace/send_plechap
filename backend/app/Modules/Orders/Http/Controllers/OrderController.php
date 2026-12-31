@@ -5,6 +5,7 @@ namespace App\Modules\Orders\Http\Controllers;
 use App\Modules\Orders\Models\Cart;
 use App\Modules\Orders\Models\Order;
 use App\Modules\Orders\Services\CheckoutService;
+use App\Modules\Payments\Services\PaymentService;
 use App\Modules\Products\Models\Product;
 use App\Modules\Products\Models\StockMovement;
 use App\Shared\Http\Controllers\ApiController;
@@ -65,9 +66,32 @@ class OrderController extends ApiController
 
         $orders = $this->checkout->checkout($request->user(), $cart, $data);
 
+        // Paiement prépayé : initiation mobile money / carte par commande (PAI-01).
+        // `manual` (sandbox) confirme immédiatement ; les providers réels
+        // restent `pending` jusqu'au webhook.
+        $payments = app(PaymentService::class);
+        $phone = $request->user()?->phone ?? ($data['guest_phone'] ?? null);
+        $initiated = $orders->map(function (Order $order) use ($payments, $phone) {
+            if (! in_array($order->payment_method, ['tmoney', 'flooz', 'card'], true)) {
+                return null;
+            }
+            $provider = $order->payment_method === 'card' ? 'card' : $order->payment_method;
+            $payment = $payments->initiateForOrder($order, $provider, $phone);
+
+            return [
+                'order_id' => $order->id,
+                'order_number' => $order->order_number,
+                'reference' => $payment->reference,
+                'provider' => $payment->provider,
+                'status' => $payment->status,
+                'amount_xof' => $payment->amount_xof,
+            ];
+        })->filter()->values();
+
         return $this->created([
             'orders' => $orders->map(fn (Order $o) => $this->orderPayload($o)),
             'orders_count' => $orders->count(),
+            'payments' => $initiated,
         ]);
     }
 

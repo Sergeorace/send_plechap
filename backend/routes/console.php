@@ -10,3 +10,6 @@ Artisan::command('inspire', function () {
 
 // Offres de course : expiration et vagues d'attribution (LIV-05/06).
 Schedule::command('deliveries:process-offers')->everyMinute()->withoutOverlapping();
+
+// Abonnements : renouvellements, fins d'essai, grâce 7 j (ABO-04/06).
+Schedule::command('subscriptions:process')->daily()->withoutOverlapping();

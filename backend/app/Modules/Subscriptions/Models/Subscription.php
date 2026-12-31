@@ -22,7 +22,7 @@ class Subscription extends Model
     public const STATUS_EXPIRED = 'expired';
 
     protected $fillable = [
-        'subscriber_type', 'subscriber_id', 'plan_id', 'status', 'started_at',
+        'subscriber_type', 'subscriber_id', 'plan_id', 'pending_plan_id', 'status', 'started_at',
         'trial_ends_at', 'current_period_ends_at', 'grace_ends_at',
         'cancel_at_period_end', 'auto_renew', 'wallet_debit_consent',
         'launch_code',

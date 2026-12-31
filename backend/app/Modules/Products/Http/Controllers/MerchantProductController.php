@@ -10,6 +10,7 @@ use App\Modules\Products\Models\StockMovement;
 use App\Modules\Products\Models\Tag;
 use App\Modules\Shops\Models\Shop;
 use App\Modules\Shops\Support\ShopAccess;
+use App\Modules\Subscriptions\Services\SubscriptionService;
 use App\Shared\Http\Controllers\ApiController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -63,6 +64,14 @@ class MerchantProductController extends ApiController
     public function store(Request $request, Shop $shop): JsonResponse
     {
         ShopAccess::authorize($request->user(), $shop, 'products.create');
+
+        // Limite d'articles de l'offre d'abonnement (ABO-09) : au-delà,
+        // création refusée — les articles excédentaires sont masqués, pas supprimés.
+        $limits = app(SubscriptionService::class)
+            ->limitsForShop($shop->id);
+        $activeCount = $shop->products()->where('status', '!=', Product::STATUS_ARCHIVED)->count();
+        abort_if($activeCount >= $limits['max_products'], 422,
+            "Limite d'articles de l'offre ".($limits['plan'] ?? 'gratuite').' atteinte ('.$limits['max_products'].').');
 
         $data = $request->validate($this->productRules());
         $this->assertPublishAllowed($request, $shop, $data['status'] ?? Product::STATUS_DRAFT);
